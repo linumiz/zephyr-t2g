@@ -43,6 +43,11 @@ properties:
   clock-frequency:
     type: int
 
+  clk-dst:
+    type: int
+    required: true
+    description: Peripheral clock destination ID for this SAR instance
+
   total-channels:
     type: int
     required: true
