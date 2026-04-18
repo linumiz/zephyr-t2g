@@ -16,6 +16,8 @@
 #include <zephyr/drivers/i2c.h>
 #include <zephyr/drivers/pinctrl.h>
 #include <zephyr/drivers/clock_control/clock_control_ifx_cat1.h>
+#include <zephyr/drivers/clock_control/clock_control_ifx.h>
+#include <zephyr/drivers/clock_control.h>
 #include <zephyr/dt-bindings/clock/ifx_clock_source_common.h>
 #include <zephyr/pm/device.h>
 #include <zephyr/pm/device_runtime.h>
@@ -75,6 +77,9 @@ struct ifx_cat1_i2c_data {
 	bool rx_overrun;
 	uint32_t async_pending;
 	struct ifx_cat1_clock clock;
+#if defined(CONFIG_SOC_FAMILY_INFINEON_TRAVEO)
+	struct ifx_clk_peri clk_info;
+#endif
 	struct i2c_target_config *p_target_config;
 	uint8_t i2c_target_wr_byte;
 	uint8_t target_wr_buffer[CONFIG_I2C_INFINEON_CAT1_TARGET_BUF];
@@ -93,6 +98,9 @@ struct ifx_cat1_i2c_config {
 	uint32_t irq_num;
 	en_clk_dst_t clk_dst;
 	void (*irq_config_func)(const struct device *dev);
+#if defined(CONFIG_SOC_FAMILY_INFINEON_TRAVEO)
+	const struct device *clk_dev;
+#endif
 	cy_cb_scb_i2c_handle_events_t i2c_handle_events_func;
 	k_timeout_t transfer_timeout;
 #ifdef CONFIG_I2C_INFINEON_BUS_RECOVERY
@@ -342,12 +350,16 @@ static int _i2c_set_peri_divider(const struct device *dev, uint32_t freq, bool i
 	const struct ifx_cat1_i2c_config *const config = dev->config;
 	CySCB_Type *base = config->base;
 	uint32_t peri_freq = 0;
+#if !defined(CONFIG_SOC_FAMILY_INFINEON_TRAVEO)
 	uint32_t source_freq;
 	uint32_t div_value;
+#endif
 	uint32_t actual_peri_freq;
 	uint32_t data_rate;
 	cy_rslt_t status;
+#if !defined(CONFIG_SOC_FAMILY_INFINEON_TRAVEO)
 	const bool clk_is_fractional = ifx_cat1_utils_peri_is_fract_div(&data->clock);
+#endif
 
 	/* Map I2C data rate to the required SCB oversampling clock frequency */
 	if (freq == 0) {
@@ -362,6 +374,19 @@ static int _i2c_set_peri_divider(const struct device *dev, uint32_t freq, bool i
 		return -EINVAL;
 	}
 
+#if defined(CONFIG_SOC_FAMILY_INFINEON_TRAVEO)
+	status = clock_control_set_rate(config->clk_dev, (void *)&data->clk_info,
+					(void *)&peri_freq);
+	if (status != 0) {
+		return -EIO;
+	}
+
+	status = clock_control_get_rate(config->clk_dev, (void *)&data->clk_info,
+					&actual_peri_freq);
+	if (status != 0) {
+		return -EIO;
+	}
+#else
 	/* Determine the clock feeding the peripheral divider. */
 #if defined(CONFIG_SOC_FAMILY_INFINEON_PSOC4)
 	/* PSoC4 sources all peripheral dividers directly from HFCLK. */
@@ -447,6 +472,7 @@ static int _i2c_set_peri_divider(const struct device *dev, uint32_t freq, bool i
 	}
 
 	actual_peri_freq = ifx_cat1_utils_peri_pclk_get_frequency(config->clk_dst, &data->clock);
+#endif /* CONFIG_SOC_FAMILY_INFINEON_TRAVEO */
 
 	/* SetDataRate returns the achieved SCL rate, or 0 if none is valid. */
 	data_rate = Cy_SCB_I2C_SetDataRate(base, freq, actual_peri_freq);
@@ -1011,7 +1037,9 @@ static int ifx_cat1_i2c_init(const struct device *dev)
 	struct ifx_cat1_i2c_data *data = dev->data;
 	const struct ifx_cat1_i2c_config *config = dev->config;
 	int ret;
+#if !defined(CONFIG_SOC_FAMILY_INFINEON_TRAVEO)
 	cy_rslt_t result;
+#endif
 
 	/* Configure semaphores */
 	ret = k_sem_init(&data->transfer_sem, 0, 1);
@@ -1030,11 +1058,13 @@ static int ifx_cat1_i2c_init(const struct device *dev)
 		return ret;
 	}
 
+#if !defined(CONFIG_SOC_FAMILY_INFINEON_TRAVEO)
 	/* Connect this SCB to the peripheral clock */
 	result = ifx_cat1_utils_peri_pclk_assign_divider(config->clk_dst, &data->clock);
 	if (result != CY_RSLT_SUCCESS) {
 		return -EIO;
 	}
+#endif
 
 	/* Initial value for async operations */
 	data->pending = CAT1_I2C_PENDING_NONE;
@@ -1101,7 +1131,9 @@ static int ifx_cat1_i2c_pm_action(const struct device *dev, enum pm_device_actio
 		 * Power was lost: re-init the I2C block - re-apply pinctrl,
 		 * re-assign the clock divider, and replay the retained config.
 		 */
+#if !defined(CONFIG_SOC_FAMILY_INFINEON_TRAVEO)
 		cy_rslt_t result;
+#endif
 		int ret;
 
 		ret = pinctrl_apply_state(config->pcfg, PINCTRL_STATE_DEFAULT);
@@ -1109,10 +1141,12 @@ static int ifx_cat1_i2c_pm_action(const struct device *dev, enum pm_device_actio
 			return ret;
 		}
 
+#if !defined(CONFIG_SOC_FAMILY_INFINEON_TRAVEO)
 		result = ifx_cat1_utils_peri_pclk_assign_divider(config->clk_dst, &data->clock);
 		if (result != CY_RSLT_SUCCESS) {
 			return -EIO;
 		}
+#endif
 
 		ret = ifx_cat1_i2c_configure(dev, 0);
 		if (ret < 0) {
@@ -1384,6 +1418,8 @@ static DEVICE_API(i2c, i2c_cat1_driver_api) = {
 			DT_INST_PROP_BY_PHANDLE(n, clocks, div_type)),                             \
 		.channel = DT_INST_PROP_BY_PHANDLE(n, clocks, channel),                            \
 	},
+#elif defined(CONFIG_SOC_FAMILY_INFINEON_TRAVEO)
+#define I2C_PERI_CLOCK_INIT(n) .clk_info = IFX_CLK_PERI_DT_INST_SPEC_GET(n),
 #else
 #define I2C_PERI_CLOCK_INIT(n)                                                                     \
 	.clock = {                                                                                 \
@@ -1401,6 +1437,12 @@ static DEVICE_API(i2c, i2c_cat1_driver_api) = {
 #define I2C_CAT1_SCL_INIT(n)
 #define I2C_CAT1_SDA_INIT(n)
 #endif /* CONFIG_I2C_INFINEON_BUS_RECOVERY */
+
+#if defined(CONFIG_SOC_FAMILY_INFINEON_TRAVEO)
+#define CLOCK_GET(n) .clk_dev = DEVICE_DT_GET(DT_PARENT(DT_INST_CLOCKS_CTLR(n))),
+#else
+#define CLOCK_GET(n)
+#endif
 
 #define I2C_CAT1_INIT_FUNC(n)                                                                      \
 	static void ifx_cat1_i2c_irq_config_func_##n(const struct device *dev)                     \
@@ -1430,7 +1472,7 @@ static DEVICE_API(i2c, i2c_cat1_driver_api) = {
 		.irq_config_func = ifx_cat1_i2c_irq_config_func_##n,                               \
 		.i2c_handle_events_func = i2c_handle_events_func_##n,                              \
 		.transfer_timeout = I2C_DT_INST_TRANSFER_TIMEOUT(n),                               \
-		I2C_CAT1_SCL_INIT(n) I2C_CAT1_SDA_INIT(n)};                                        \
+		I2C_CAT1_SCL_INIT(n) I2C_CAT1_SDA_INIT(n) CLOCK_GET(n)};                           \
                                                                                                    \
 	static struct ifx_cat1_i2c_data ifx_cat1_i2c_data##n = {                                   \
 		.i2c_deep_sleep_param = {(CySCB_Type *)DT_INST_REG_ADDR(n), NULL},                 \
