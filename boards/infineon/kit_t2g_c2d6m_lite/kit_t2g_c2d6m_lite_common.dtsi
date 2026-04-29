@@ -92,6 +92,16 @@ uart9: &scb9 {
 	pinctrl-names = "default";
 };
 
+i2c11: &scb11 {
+	compatible = "infineon,i2c";
+	clocks = <&peri0_group1_8bit_2>;
+        #address-cells = <1>;
+        #size-cells = <0>;
+	pinctrl-0 = <&p0_4_scb11_i2c_scl &p0_5_scb11_i2c_sda>;
+	pinctrl-names = "default";
+	status = "okay";
+};
+
 &dma1 {
 	status = "okay";
 };
@@ -201,5 +211,9 @@ uart9: &scb9 {
 };
 
 &peri0_group1_8bit_1 {
+	status = "okay";
+};
+
+&peri0_group1_8bit_2 {
 	status = "okay";
 };
