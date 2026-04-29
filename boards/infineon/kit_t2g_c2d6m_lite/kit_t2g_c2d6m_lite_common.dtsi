@@ -102,6 +102,13 @@ i2c11: &scb11 {
 	status = "okay";
 };
 
+&adc0 {
+	total-channels = <24>;
+	clock-frequency = <26670000>;
+	clocks = <&peri0_group1_8bit_2>;
+	status = "okay";
+};
+
 &dma1 {
 	status = "okay";
 };
