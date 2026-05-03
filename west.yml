@@ -24,7 +24,7 @@ manifest:
     - name: babblesim
       url-base: https://github.com/BabbleSim
     - name: linumiz
-      url-base: https://github.com/linumiz
+      url-base: git@gitlab.com:linumiz/infineon/development
 
   group-filter: [-babblesim, -optional]
 
@@ -186,9 +186,9 @@ manifest:
       path: modules/hal/gigadevice
       groups:
         - hal
-    - name: hal_infineon
+    - name: hal_infineon-t2g
       remote: linumiz
-      revision: dev/ifx/release_4.0_patch
+      revision: release/ifx/v6.0.0-t2g
       path: modules/hal/infineon
       groups:
         - hal
