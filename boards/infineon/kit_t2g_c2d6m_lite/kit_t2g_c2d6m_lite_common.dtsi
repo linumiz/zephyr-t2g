@@ -8,6 +8,7 @@
 #include <arm/infineon/cat1c/traveo/cyt4dn/cyt4dn.dtsi>
 #include <arm/infineon/cat1c/traveo/cyt4dn/cyt4dn-pinctrl.dtsi>
 #include <zephyr/dt-bindings/input/input-event-codes.h>
+#include <zephyr/dt-bindings/pwm/pwm.h>
 #include <zephyr/dt-bindings/pinctrl/ifx_cat1-pinctrl.h>
 #include <zephyr/dt-bindings/clock/ifx_clock_source_cyt4dnxx.h>
 
@@ -28,6 +29,22 @@
 		user_led3: user_led3 {
 			label = "LED_3";
 			gpios = <&gpio_prt7 7 GPIO_ACTIVE_HIGH>;
+		};
+	};
+
+	pwmleds {
+		compatible = "pwm-leds";
+
+		pwm_led0: pwm_led_0 {
+			pwms = <&pwm0_25 0 PWM_MSEC(20) PWM_POLARITY_INVERTED>;
+		};
+
+		pwm_led1: pwm_led_1 {
+			pwms = <&pwm0_26 0 PWM_MSEC(20) PWM_POLARITY_INVERTED>;
+		};
+
+		pwm_led2: pwm_led_2 {
+			pwms = <&pwm0_27 0 PWM_MSEC(20) PWM_POLARITY_INVERTED>;
 		};
 	};
 };
