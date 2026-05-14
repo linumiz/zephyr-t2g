@@ -301,3 +301,7 @@ i2c11: &scb11 {
 &peri0_group1_16bit_3 {
 	status = "okay";
 };
+
+&peri0_group1_16bit_0 {
+	status = "okay";
+};

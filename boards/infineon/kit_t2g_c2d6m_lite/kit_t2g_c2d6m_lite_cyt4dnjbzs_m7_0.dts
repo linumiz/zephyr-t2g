@@ -27,6 +27,7 @@
 		zephyr,console = &uart7;
 		zephyr,shell-uart = &uart7;
 		zephyr,flash-controller = &flash_controller;
+		zephyr,canbus = &can0;
 	};
 
 	gpio_keys {
@@ -46,6 +47,18 @@
 
 &uart7 {
 	status = "okay";
+};
+
+&canfd0 {
+	status = "okay";
+};
+
+can0: &can0_0 {
+	status = "okay";
+	clocks = <&peri0_group1_16bit_0>;
+	frequency = <30000000>;
+	pinctrl-0 = <&p5_1_can0_0_rx &p5_0_can0_0_tx>;
+	pinctrl-names = "default";
 };
 
 &gpio_prt0 {
