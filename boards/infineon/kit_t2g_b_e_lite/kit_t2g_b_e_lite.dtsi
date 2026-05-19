@@ -106,6 +106,18 @@ uart1: &scb1 {
 	pinctrl-names = "default";
 };
 
+spi3: &scb3 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	compatible = "infineon,spi";
+	clocks = <&peri0_group0_16bit_3>;
+
+	/* SPI pins */
+	pinctrl-0 = <&p13_0_scb3_spi_m_miso &p13_1_scb3_spi_m_mosi &p13_2_scb3_spi_m_clk>;
+	pinctrl-names = "default";
+	cs-gpios = <&gpio_prt13 5 GPIO_ACTIVE_LOW>;
+};
+
 &dma1 {
 	status = "okay";
 };
@@ -147,5 +159,9 @@ uart1: &scb1 {
 };
 
 &clk_slow {
+	status = "okay";
+};
+
+&peri0_group0_16bit_3 {
 	status = "okay";
 };
