@@ -27,12 +27,12 @@
  * directly.
  */
 
-#if defined(CONFIG_SOC_CYT4DNJBZS_M0P)
+#if defined(CONFIG_SOC_CYT4XX_CORE_M0PLUS)
 extern void cat1c_srom_syscall_isr(void);
 #endif
 
 const uintptr_t __irq_vector_table _irq_vector_table[CPU_IRQS] = {
-#if defined(CONFIG_SOC_CYT4DNJBZS_M0P)
+#if defined(CONFIG_SOC_CYT4XX_CORE_M0PLUS)
 	((uintptr_t)0x49),
 	((uintptr_t)0x281),
 	((uintptr_t)cat1c_srom_syscall_isr),
