@@ -1601,7 +1601,7 @@ int32_t ifx_cat1_uart_get_hw_block_num(CySCB_Type *reg_addr)
 static void ifx_cat1_uart_dma_trigmux_connect(const struct device *dev)
 {
 #if defined(CONFIG_SOC_FAMILY_INFINEON_EDGE) || defined(COMPONENT_CAT1B) ||                        \
-	defined(CONFIG_SOC_DIE_CYT4DN)
+	defined(CONFIG_SOC_DIE_CYT4DN) || defined(CONFIG_SOC_DIE_CYT4BF)
 	struct ifx_cat1_uart_data *const data = dev->data;
 	const struct ifx_cat1_dma_stream_rx *const dma_rx = &data->async.dma_rx;
 	const struct ifx_cat1_dma_stream_tx *const dma_tx = &data->async.dma_tx;
@@ -1614,6 +1614,9 @@ static void ifx_cat1_uart_dma_trigmux_connect(const struct device *dev)
 			TRIGGER_TYPE_LEVEL);
 #elif defined(CONFIG_SOC_DIE_CYT4DN)
 		Cy_TrigMux_Select(TRIG_OUT_1TO1_1_SCB_RX_TO_PDMA10 + (data->hw_resource.block_num * 2),
+				  false, TRIGGER_TYPE_LEVEL);
+#elif defined(CONFIG_SOC_DIE_CYT4BF)
+		Cy_TrigMux_Select(TRIG_OUT_1TO1_2_SCB_RX_TO_PDMA10 + (data->hw_resource.block_num * 2),
 				  false, TRIGGER_TYPE_LEVEL);
 #else
 		Cy_TrigMux_Connect(TRIG_IN_MUX_0_SCB_RX0 + (3 * data->hw_resource.block_num),
@@ -1630,6 +1633,9 @@ static void ifx_cat1_uart_dma_trigmux_connect(const struct device *dev)
 			TRIGGER_TYPE_EDGE);
 #elif defined(CONFIG_SOC_DIE_CYT4DN)
 		Cy_TrigMux_Select(TRIG_OUT_1TO1_1_SCB_TX_TO_PDMA10 + (data->hw_resource.block_num * 2),
+				  false, TRIGGER_TYPE_EDGE);
+#elif defined(CONFIG_SOC_DIE_CYT4BF)
+		Cy_TrigMux_Select(TRIG_OUT_1TO1_2_SCB_TX_TO_PDMA10 + (data->hw_resource.block_num * 2),
 				  false, TRIGGER_TYPE_EDGE);
 #else
 		Cy_TrigMux_Connect(TRIG_IN_MUX_0_SCB_TX0 + (3 * data->hw_resource.block_num),
