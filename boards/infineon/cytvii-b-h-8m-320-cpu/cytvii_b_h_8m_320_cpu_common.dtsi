@@ -151,6 +151,21 @@ uart4: &scb4 {
 	dma-names = "tx", "rx";
 };
 
+spi5: &scb5 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	compatible = "infineon,spi";
+	clocks = <&peri0_group1_16bit_3>;
+
+	/* SPI pins */
+	pinctrl-0 = <&p4_0_scb5_spi_m_miso &p4_1_scb5_spi_m_mosi &p4_2_scb5_spi_m_clk>;
+	pinctrl-names = "default";
+	cs-gpios = <&gpio_prt4 3 GPIO_ACTIVE_LOW>;
+
+	dmas = <&dma1 26>, <&dma1 27>;
+	dma-names = "tx", "rx";
+};
+
 &dma1 {
 	status = "okay";
 };
@@ -260,5 +275,9 @@ uart4: &scb4 {
 };
 
 &clk_slow {
+	status = "okay";
+};
+
+&peri0_group1_16bit_3 {
 	status = "okay";
 };
