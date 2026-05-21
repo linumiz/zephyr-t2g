@@ -151,6 +151,15 @@ i2c2: &scb4 {
         status = "okay";
 };
 
+&adc0 {
+        #address-cells = <1>;
+        #size-cells = <0>;
+        clocks = <&peri0_group1_8bit_3>;
+        clock-frequency = <26670000>;
+        status = "okay";
+
+};
+
 &dma1 {
 	status = "okay";
 };
@@ -244,5 +253,9 @@ i2c2: &scb4 {
 };
 
 &peri0_group1_8bit_2 {
+	status = "okay";
+};
+
+&peri0_group1_8bit_3 {
 	status = "okay";
 };
