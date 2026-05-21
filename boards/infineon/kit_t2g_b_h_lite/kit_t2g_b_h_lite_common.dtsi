@@ -103,6 +103,8 @@
 uart0: &scb0 {
 	compatible = "infineon,uart";
 	current-speed = <115200>;
+	dmas = <&dma1 16>, <&dma1 17>;
+	dma-names = "tx", "rx";
 	clocks = <&peri0_group1_8bit_0>;
 
 	/* UART pins */
@@ -114,11 +116,17 @@ uart0: &scb0 {
 uart2: &scb2 {
 	compatible = "infineon,uart";
 	current-speed = <115200>;
+	dmas = <&dma1 20>, <&dma1 21>;
+	dma-names = "tx", "rx";
 	clocks = <&peri0_group1_8bit_1>;
 
 	/* UART pins */
 	pinctrl-0 = <&p14_1_scb2_uart_tx &p14_0_scb2_uart_rx>;
 	pinctrl-names = "default";
+};
+
+&dma1 {
+	status = "okay";
 };
 
 &gpio_prt5 {
