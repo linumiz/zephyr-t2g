@@ -14,6 +14,10 @@
 	model = "Infineon Evaluation Lite board for CYT4BF8CDS M7_1";
 	compatible = "infineon,kit_t2g_b_h_lite", "infineon,TVIIBH8M";
 
+	aliases {
+                pwm-led0 = &pwm_led2;
+        };
+
 	chosen {
 		zephyr,sram = &sram_m7_1;
 		zephyr,flash = &code_flash0;
