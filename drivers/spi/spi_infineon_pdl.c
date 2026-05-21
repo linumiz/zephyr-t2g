@@ -724,6 +724,9 @@ static int ifx_cat1_spi_init(const struct device *dev)
 #elif defined(CONFIG_SOC_DIE_CYT4DN)
 		Cy_TrigMux_Select(TRIG_OUT_1TO1_1_SCB_RX_TO_PDMA10 + (data->resource.block_num * 2),
 				  false, TRIGGER_TYPE_LEVEL);
+#elif defined(CONFIG_SOC_DIE_CYT4BF)
+		Cy_TrigMux_Select(TRIG_OUT_1TO1_2_SCB_RX_TO_PDMA10 + (data->resource.block_num * 2),
+				  false, TRIGGER_TYPE_LEVEL);
 #endif
 	}
 
@@ -744,6 +747,9 @@ static int ifx_cat1_spi_init(const struct device *dev)
 				   false, TRIGGER_TYPE_EDGE);
 #elif defined(CONFIG_SOC_DIE_CYT4DN)
 		Cy_TrigMux_Select(TRIG_OUT_1TO1_1_SCB_TX_TO_PDMA10 + (data->resource.block_num * 2),
+				  false, TRIGGER_TYPE_LEVEL);
+#elif defined(CONFIG_SOC_DIE_CYT4BF)
+		Cy_TrigMux_Select(TRIG_OUT_1TO1_2_SCB_TX_TO_PDMA10 + (data->resource.block_num * 2),
 				  false, TRIGGER_TYPE_LEVEL);
 #endif
 	}
