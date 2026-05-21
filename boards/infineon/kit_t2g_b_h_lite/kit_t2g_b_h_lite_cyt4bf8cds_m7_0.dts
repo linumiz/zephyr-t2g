@@ -22,6 +22,7 @@
 		zephyr,itcm = &itcm;
 		zephyr,console = &uart0;
 		zephyr,shell-uart = &uart0;
+		zephyr,flash-controller = &flash_controller;
 	};
 };
 
@@ -30,5 +31,9 @@
 };
 
 &uart0 {
+	status = "okay";
+};
+
+&flash_controller {
 	status = "okay";
 };
