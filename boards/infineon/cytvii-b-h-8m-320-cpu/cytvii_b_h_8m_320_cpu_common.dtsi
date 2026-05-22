@@ -170,6 +170,14 @@ spi5: &scb5 {
 	status = "okay";
 };
 
+&adc1 {
+        #address-cells = <1>;
+        #size-cells = <0>;
+        clocks = <&peri0_group1_8bit_3>;
+        clock-frequency = <26670000>;
+        status = "okay";
+};
+
 &gpio_prt0 {
 	status = "okay";
 };
@@ -279,5 +287,9 @@ spi5: &scb5 {
 };
 
 &peri0_group1_16bit_3 {
+	status = "okay";
+};
+
+&peri0_group1_8bit_3 {
 	status = "okay";
 };
