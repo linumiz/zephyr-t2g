@@ -176,6 +176,14 @@ uart3: &scb3 {
 	pinctrl-names = "default";
 };
 
+&adc2 {
+        #address-cells = <1>;
+        #size-cells = <0>;
+        clocks = <&peri0_group0_8bit_2>;
+	clock-frequency = <20000000>;
+        status = "okay";
+};
+
 &dma1 {
 	status = "okay";
 };
@@ -249,5 +257,9 @@ uart3: &scb3 {
 };
 
 &peri0_group0_16bit_3 {
+	status = "okay";
+};
+
+&peri0_group0_8bit_2 {
 	status = "okay";
 };
