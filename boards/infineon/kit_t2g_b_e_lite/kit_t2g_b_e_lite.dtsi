@@ -133,6 +133,14 @@ i2c0: &scb4 {
 	status = "okay";
 };
 
+&adc0 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	clocks = <&peri0_group0_16bit_2>;
+	clock-frequency = <10670000>;
+	status = "okay";
+};
+
 &intmux_ch0 {
 	status = "okay";
 };
@@ -206,5 +214,9 @@ i2c0: &scb4 {
 };
 
 &peri0_group0_16bit_3 {
+	status = "okay";
+};
+
+&peri0_group0_16bit_2 {
 	status = "okay";
 };
