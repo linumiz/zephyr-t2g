@@ -172,6 +172,18 @@ i2c9: &scb9 {
         status = "okay";
 };
 
+can0: &can0_1 {
+        status = "okay";
+        clocks = <&peri0_group1_16bit_0>;
+        frequency = <40000000>;
+        pinctrl-0 = <&p0_2_can0_1_tx &p0_3_can0_1_rx>;
+        pinctrl-names = "default";
+};
+
+&canfd0 {
+        status = "okay";
+};
+
 &dma1 {
 	status = "okay";
 };
@@ -269,5 +281,9 @@ i2c9: &scb9 {
 };
 
 &peri0_group1_8bit_3 {
+	status = "okay";
+};
+
+&peri0_group1_16bit_0 {
 	status = "okay";
 };
