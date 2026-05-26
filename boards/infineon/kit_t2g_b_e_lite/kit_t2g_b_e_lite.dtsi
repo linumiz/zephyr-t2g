@@ -129,6 +129,18 @@ i2c0: &scb4 {
 	pinctrl-names = "default";
 };
 
+&canfd0 {
+	status = "okay";
+};
+
+&can0_2 {
+	status = "okay";
+	clocks = <&peri0_group0_16bit_0>;
+	frequency = <40000000>;
+	pinctrl-0 = <&p12_0_can0_2_tx &p12_1_can0_2_rx>;
+	pinctrl-names = "default";
+};
+
 &dma1 {
 	status = "okay";
 };
@@ -218,5 +230,9 @@ i2c0: &scb4 {
 };
 
 &peri0_group0_16bit_2 {
+	status = "okay";
+};
+
+&peri0_group0_16bit_0 {
 	status = "okay";
 };
