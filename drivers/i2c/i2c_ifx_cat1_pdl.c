@@ -465,12 +465,12 @@ static int _i2c_master_transfer_async(const struct device *dev, uint16_t address
 		return -EIO;
 	}
 
-	if (tx_size) {
+	if (tx != NULL) {
 		data->pending = (rx_size) ? CAT1_I2C_PENDING_TX_RX : CAT1_I2C_PENDING_TX;
 		data->tx_config.xferPending = (rx_size != 0u);
 		Cy_SCB_I2C_MasterWrite(config->base, &data->tx_config, &data->context);
 		/* Receive covered by interrupt handler - i2c_isr_handler() */
-	} else if (rx_size) {
+	} else if (rx != NULL) {
 		data->pending = CAT1_I2C_PENDING_RX;
 		Cy_SCB_I2C_MasterRead(config->base, &data->rx_config, &data->context);
 	} else {
@@ -538,6 +538,7 @@ static int ifx_cat1_i2c_transfer(const struct device *dev, struct i2c_msg *msg, 
 						 (rx_msg == NULL) ? 0 : rx_msg->len);
 
 		if (ret < 0) {
+			data->irq_cause &= ~I2C_CAT1_EVENTS_MASK;
 			k_sem_give(&data->operation_sem);
 			return ret;
 		}
@@ -545,6 +546,7 @@ static int ifx_cat1_i2c_transfer(const struct device *dev, struct i2c_msg *msg, 
 		/* Acquire semaphore (block I2C async transfer for another thread) */
 		ret = k_sem_take(&data->transfer_sem, K_FOREVER);
 		if (ret < 0) {
+			data->irq_cause &= ~I2C_CAT1_EVENTS_MASK;
 			k_sem_give(&data->operation_sem);
 			return -EIO;
 		}
@@ -552,6 +554,7 @@ static int ifx_cat1_i2c_transfer(const struct device *dev, struct i2c_msg *msg, 
 		/* Check for an error during the transfer */
 		if (data->error) {
 			/* Release semaphore */
+			data->irq_cause &= ~I2C_CAT1_EVENTS_MASK;
 			k_sem_give(&data->operation_sem);
 			return -EIO;
 		}
