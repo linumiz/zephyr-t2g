@@ -20,6 +20,7 @@
 
 LOG_MODULE_REGISTER(i2c_infineon_cat1, CONFIG_I2C_LOG_LEVEL);
 
+#include "i2c-priv.h"
 #include "cy_scb_i2c.h"
 
 #define I2C_CAT1_EVENTS_MASK                                                                       \
@@ -603,6 +604,13 @@ static int ifx_cat1_i2c_init(const struct device *dev)
 	data->pending = CAT1_I2C_PENDING_NONE;
 
 	config->irq_config_func(dev);
+
+	/* Apply default controller configuration from devicetree clock-frequency */
+	ret = ifx_cat1_i2c_configure(dev, I2C_MODE_CONTROLLER |
+				     i2c_map_dt_bitrate(config->master_frequency));
+	if (ret != 0) {
+		return ret;
+	}
 
 	return 0;
 }
