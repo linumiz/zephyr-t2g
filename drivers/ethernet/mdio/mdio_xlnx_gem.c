@@ -8,6 +8,7 @@
 #include <zephyr/device.h>
 #include <zephyr/kernel.h>
 #include <zephyr/drivers/mdio.h>
+#include <zephyr/drivers/pinctrl.h>
 #include <zephyr/sys/device_mmio.h>
 #include <zephyr/net/mdio.h>
 #include <zephyr/sys/util.h>
@@ -16,6 +17,22 @@
 LOG_MODULE_REGISTER(xlnx_gem_mdio, CONFIG_MDIO_LOG_LEVEL);
 
 #define DT_DRV_COMPAT xlnx_gem_mdio
+
+#define XLNX_GEM_MDIO_PINCTRL_ENABLED DT_ANY_INST_HAS_PROP_STATUS_OKAY(pinctrl_0)
+
+#ifdef CONFIG_SOC_FAMILY_INFINEON_CAT1C
+#define ETH_XLNX_GEM_CAT1C_CTL_ENABLE_BIT BIT(31)
+#endif
+
+struct xlnx_gem_mdio_config {
+	const struct device *mac_dev;
+#if XLNX_GEM_MDIO_PINCTRL_ENABLED
+	const struct pinctrl_dev_config *pcfg;
+#endif
+#ifdef CONFIG_SOC_FAMILY_INFINEON_CAT1C
+	uintptr_t ctl_base;
+#endif
+};
 
 /*
  * Subset of register offsets and control bits / masks required for MDIO:
@@ -115,7 +132,8 @@ static int xlnx_gem_mdio_transfer(const struct device *dev, uint8_t prtad, uint8
 				  enum mdio_opcode op, bool c45, uint16_t data_in,
 				  uint16_t *data_out)
 {
-	const struct device *mac_dev = (const struct device *)dev->config;
+	const struct xlnx_gem_mdio_config *dev_conf = dev->config;
+	const struct device *mac_dev = dev_conf->mac_dev;
 
 	uint32_t reg_val;
 
@@ -261,16 +279,35 @@ static int xlnx_gem_mdio_write_c45(const struct device *dev, uint8_t prtad,
  */
 static int xlnx_gem_mdio_initialize(const struct device *dev)
 {
-	const struct device *mac_dev = (const struct device *)dev->config;
+	const struct xlnx_gem_mdio_config *dev_conf = dev->config;
+	const struct device *mac_dev = dev_conf->mac_dev;
 
 	uint32_t reg_val;
+#ifdef CONFIG_SOC_FAMILY_INFINEON_CAT1C
+	uint32_t mdc_divider = (uint32_t)MDC_DIVIDER_48;
+#else
 	uint32_t mdc_divider = (uint32_t)MDC_DIVIDER_224;
+#endif
 
 	if (!device_is_ready(mac_dev)) {
 		LOG_ERR("%s: cannot initialize MDIO device, parent MAC device not ready",
 			dev->name);
 		return -ENODEV;
 	}
+
+#if XLNX_GEM_MDIO_PINCTRL_ENABLED
+	if (dev_conf->pcfg != NULL) {
+		int ret = pinctrl_apply_state(dev_conf->pcfg, PINCTRL_STATE_DEFAULT);
+
+		if (ret < 0) {
+			return ret;
+		}
+	}
+#endif /* XLNX_GEM_MDIO_PINCTRL_ENABLED */
+
+#ifdef CONFIG_SOC_FAMILY_INFINEON_CAT1C
+	sys_write32(ETH_XLNX_GEM_CAT1C_CTL_ENABLE_BIT, dev_conf->ctl_base);
+#endif /* CONFIG_SOC_FAMILY_INFINEON_CAT1C */
 
 	mm_reg_t reg_base = DEVICE_MMIO_GET(mac_dev);
 
@@ -297,8 +334,16 @@ static DEVICE_API(mdio, xlnx_gem_mdio_api) = {
 };
 
 #define XLNX_GEM_MDIO_DEV_INIT(port)\
+	IF_ENABLED(DT_INST_NODE_HAS_PROP(port, pinctrl_0), (PINCTRL_DT_INST_DEFINE(port);))\
+	static const struct xlnx_gem_mdio_config xlnx_gem_mdio##port##_config = {\
+		.mac_dev = DEVICE_DT_GET(DT_INST_PARENT(port)),\
+		IF_ENABLED(DT_INST_NODE_HAS_PROP(port, pinctrl_0),\
+			(.pcfg = PINCTRL_DT_INST_DEV_CONFIG_GET(port),))\
+		IF_ENABLED(CONFIG_SOC_FAMILY_INFINEON_CAT1C,\
+			(.ctl_base = DT_REG_ADDR_BY_NAME(DT_INST_PARENT(port), clkc),))\
+	};\
 	DEVICE_DT_INST_DEFINE(port, &xlnx_gem_mdio_initialize, NULL, NULL,\
-			      DEVICE_DT_GET(DT_INST_PARENT(port)), POST_KERNEL,\
+			      &xlnx_gem_mdio##port##_config, POST_KERNEL,\
 			      CONFIG_MDIO_INIT_PRIORITY, &xlnx_gem_mdio_api);
 
 #define XLNX_GEM_MDIO_INITIALIZE(port)\
