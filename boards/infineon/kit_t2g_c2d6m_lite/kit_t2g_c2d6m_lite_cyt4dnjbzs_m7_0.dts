@@ -72,3 +72,40 @@ can0: &can0_0 {
 &flash_controller {
 	status = "okay";
 };
+
+&eth0 {
+	status = "okay";
+	pinctrl-0 = <&p13_2_eth_txd_0 &p13_3_eth_txd_1 &p13_6_eth_txd_2 &p13_7_eth_txd_3
+		     &p13_4_eth_txd_clk &p14_0_eth_tx_ctl &p14_2_eth_rxd_clk
+		     &p14_3_eth_rxd_0 &p14_4_eth_rxd_1 &p14_5_eth_rxd_2
+		     &p14_6_eth_rxd_3 &p14_7_eth_rx_ctl &p13_5_eth_ref_clk>;
+	pinctrl-names = "default";
+	phy-connection-type = "rgmii";
+	phy-handle = <&eth0_phy>;
+	local-mac-address = [b0 19 21 67 36 00];
+};
+
+&eth0_mdio {
+	status = "okay";
+	pinctrl-0 = <&p13_0_eth_mdc &p13_1_eth_mdio>;
+	pinctrl-names = "default";
+
+	eth0_phy: phy@1 {
+		compatible = "realtek,rtl8211f";
+		reg = <0x1>;
+		reset-gpios = <&gpio_prt12 4 GPIO_ACTIVE_LOW>;
+		status = "okay";
+	};
+};
+
+&gpio_prt12 {
+	status = "okay";
+};
+
+&gpio_prt13 {
+	status = "okay";
+};
+
+&gpio_prt14 {
+	status = "okay";
+};
