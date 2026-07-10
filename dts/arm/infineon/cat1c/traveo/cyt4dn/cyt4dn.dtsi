@@ -10,6 +10,7 @@
 #include <zephyr/dt-bindings/pinctrl/ifx_cat1-pinctrl.h>
 #include <zephyr/dt-bindings/memory-attr/memory-attr-arm.h>
 #include <zephyr/dt-bindings/clock/ifx_clock_source_cyt4dnxx.h>
+#include <zephyr/dt-bindings/ethernet/xlnx_gem.h>
 
 / {
 	cpus {
@@ -2711,6 +2712,33 @@
                         interrupts = <759 0>, /* RX Structure */
 				     <758 0>; /* TX Structure */
                         status = "disabled";
+		};
+
+		eth0: ethernet@40481000 {
+			compatible = "xlnx,gem";
+			reg = <0x40481000 0x1000>, <0x40480000 0x1000>;
+			reg-names = "mac", "clkc";
+			interrupt-parent = <&intmux_ch3>;
+			interrupts = <83 0>;
+			clock-frequency = <125000000>;
+			amba-ahb-burst-length = <XLNX_GEM_AMBA_AHB_BURST_INCR4>;
+			hw-rx-buffer-size = <XLNX_GEM_HW_RX_BUFFER_SIZE_8KB>;
+			hw-rx-buffer-offset = <0>;
+			hw-tx-buffer-size-full;
+			rx-buffer-descriptors = <16>;
+			tx-buffer-descriptors = <16>;
+			rx-buffer-size = <1536>;
+			tx-buffer-size = <1536>;
+			discard-rx-fcs;
+			unicast-hash;
+			status = "disabled";
+
+			eth0_mdio: mdio {
+				compatible = "xlnx,gem-mdio";
+				#address-cells = <1>;
+				#size-cells = <0>;
+				status = "disabled";
+			};
 		};
 	};
 };
