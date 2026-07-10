@@ -21,6 +21,9 @@
 #include <zephyr/irq.h>
 #include <zephyr/linker/section_tags.h>
 #include <zephyr/sys/device_mmio.h>
+#include <zephyr/drivers/pinctrl.h>
+
+#define ETH_XLNX_GEM_PINCTRL_ENABLED DT_ANY_INST_HAS_PROP_STATUS_OKAY(pinctrl_0)
 
 #define ETH_XLNX_BUFFER_ALIGNMENT			4 /* RX/TX buffer alignment (in bytes) */
 
@@ -208,6 +211,17 @@
 #define ETH_XLNX_GEM_RX1QBASEL_OFFSET			0x00000480
 #define ETH_XLNX_GEM_RX1QBASEH_OFFSET			0x000004D4
 #endif /* CONFIG_SOC_XILINX_ZYNQMP */
+
+#ifdef CONFIG_SOC_FAMILY_INFINEON_CAT1C
+#define ETH_XLNX_GEM_TRANSMIT_Q1_PTR			0x00000440
+#define ETH_XLNX_GEM_TRANSMIT_Q2_PTR			0x00000444
+#define ETH_XLNX_GEM_RECEIVE_Q1_PTR			0x00000480
+#define ETH_XLNX_GEM_RECEIVE_Q2_PTR			0x00000484
+
+#define ETH_XLNX_GEM_CAT1C_CTL_ENABLE_BIT		BIT(31)
+#define ETH_XLNX_GEM_CAT1C_CTL_REFCLK_DIV_BIT		BIT(10)
+#define ETH_XLNX_GEM_CAT1C_CTL_RGMII_BIT		BIT(1)
+#endif /* CONFIG_SOC_FAMILY_INFINEON_CAT1C */
 
 /*
  * Masks for clearing registers during initialization:
@@ -409,11 +423,14 @@ ETH_NET_DEVICE_DT_INST_DEFINE(port,\
 
 /* Device configuration data declaration macro */
 #define ETH_XLNX_GEM_DEV_CONFIG(port) \
+IF_ENABLED(DT_INST_NODE_HAS_PROP(port, pinctrl_0), (PINCTRL_DT_INST_DEFINE(port);))\
 static const struct eth_xlnx_gem_dev_cfg eth_xlnx_gem##port##_dev_cfg = {\
 	DEVICE_MMIO_NAMED_ROM_INIT_BY_NAME(mac, DT_DRV_INST(port)),\
 	DEVICE_MMIO_NAMED_ROM_INIT_BY_NAME(clkc, DT_DRV_INST(port)),\
 	.phy_dev			= DEVICE_DT_GET(DT_INST_PHANDLE(port, phy_handle)),\
 	.config_func			= eth_xlnx_gem##port##_irq_config,\
+	IF_ENABLED(DT_INST_NODE_HAS_PROP(port, pinctrl_0),\
+		(.pcfg = PINCTRL_DT_INST_DEV_CONFIG_GET(port),))\
 	.pll_clock_frequency		= DT_INST_PROP(port, clock_frequency),\
 	.defer_rxp_to_queue		= !DT_INST_PROP(port, handle_rx_in_isr),\
 	.defer_txd_to_queue		= DT_INST_PROP(port, handle_tx_in_workq),\
@@ -639,6 +656,9 @@ struct eth_xlnx_gem_dev_cfg {
 
 	const struct device		*phy_dev;
 	eth_xlnx_gem_config_irq_t	config_func;
+#if ETH_XLNX_GEM_PINCTRL_ENABLED
+	const struct pinctrl_dev_config	*pcfg;
+#endif
 
 	uint32_t			pll_clock_frequency;
 

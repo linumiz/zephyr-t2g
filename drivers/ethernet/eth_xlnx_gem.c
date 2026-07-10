@@ -178,6 +178,20 @@ static int eth_xlnx_gem_dev_init(const struct device *dev)
 	DEVICE_MMIO_NAMED_MAP(dev, mac, K_MEM_CACHE_NONE);
 	DEVICE_MMIO_NAMED_MAP(dev, clkc, K_MEM_CACHE_NONE);
 
+#ifdef CONFIG_SOC_FAMILY_INFINEON_CAT1C
+	sys_write32(ETH_XLNX_GEM_CAT1C_CTL_ENABLE_BIT, DEVICE_MMIO_NAMED_GET(dev, clkc));
+#endif /* CONFIG_SOC_FAMILY_INFINEON_CAT1C */
+
+#if ETH_XLNX_GEM_PINCTRL_ENABLED
+	if (dev_conf->pcfg != NULL) {
+		int ret = pinctrl_apply_state(dev_conf->pcfg, PINCTRL_STATE_DEFAULT);
+
+		if (ret < 0) {
+			return ret;
+		}
+	}
+#endif /* ETH_XLNX_GEM_PINCTRL_ENABLED */
+
 	/*
 	 * Initialization procedure as described in the Zynq-7000 TRM,
 	 * chapter 16.3.x. MDIO initialization (16.3.4) is handled prior
@@ -191,6 +205,13 @@ static int eth_xlnx_gem_dev_init(const struct device *dev)
 	eth_xlnx_gem_set_mac_address(dev);	/* Chapter 16.3.2 */
 	eth_xlnx_gem_set_initial_dmacr(dev);	/* Chapter 16.3.2 */
 	eth_xlnx_gem_configure_buffers(dev);	/* Chapter 16.3.5 */
+
+#ifdef CONFIG_SOC_FAMILY_INFINEON_CAT1C
+	sys_write32(BIT(0), DEVICE_MMIO_NAMED_GET(dev, mac) + ETH_XLNX_GEM_TRANSMIT_Q1_PTR);
+	sys_write32(BIT(0), DEVICE_MMIO_NAMED_GET(dev, mac) + ETH_XLNX_GEM_TRANSMIT_Q2_PTR);
+	sys_write32(BIT(0), DEVICE_MMIO_NAMED_GET(dev, mac) + ETH_XLNX_GEM_RECEIVE_Q1_PTR);
+	sys_write32(BIT(0), DEVICE_MMIO_NAMED_GET(dev, mac) + ETH_XLNX_GEM_RECEIVE_Q2_PTR);
+#endif /* CONFIG_SOC_FAMILY_INFINEON_CAT1C */
 
 	return 0;
 }
@@ -893,7 +914,19 @@ static void eth_xlnx_gem_configure_clocks(const struct device *dev,
 			ETH_XLNX_SLCR_GEMX_CLK_CTRL_DIVISOR1_SHIFT);
 
 	sys_write32(clk_ctrl_reg, DEVICE_MMIO_NAMED_GET(dev, clkc));
-#endif /* CONFIG_SOC_XILINX_ZYNQMP / CONFIG_SOC_FAMILY_XILINX_ZYNQ7000 */
+#elif defined(CONFIG_SOC_FAMILY_INFINEON_CAT1C)
+	ARG_UNUSED(div0);
+	ARG_UNUSED(div1);
+	clk_ctrl_reg = sys_read32(DEVICE_MMIO_NAMED_GET(dev, clkc));
+	clk_ctrl_reg |= ETH_XLNX_GEM_CAT1C_CTL_ENABLE_BIT |
+			ETH_XLNX_GEM_CAT1C_CTL_RGMII_BIT;
+	if (PHY_LINK_IS_SPEED_100M(state->speed)) {
+		clk_ctrl_reg |= ETH_XLNX_GEM_CAT1C_CTL_REFCLK_DIV_BIT;
+	} else {
+		clk_ctrl_reg &= ~ETH_XLNX_GEM_CAT1C_CTL_REFCLK_DIV_BIT;
+	}
+	sys_write32(clk_ctrl_reg, DEVICE_MMIO_NAMED_GET(dev, clkc));
+#endif /* CONFIG_SOC_XILINX_ZYNQMP / _ZYNQ7000 / _INFINEON_CAT1C */
 
 	LOG_DBG("%s set clock dividers div0/1 %u/%u for target "
 		"frequency %u Hz", dev->name, div0, div1, target);
@@ -954,11 +987,16 @@ static void eth_xlnx_gem_set_initial_nwcfg(const struct device *dev)
 		reg_val |= ETH_XLNX_GEM_NWCFG_PAUSECOPYDI_BIT;
 	}
 	/* [22..21] Data bus width -> obtain from design_cfg5 register */
+#ifdef CONFIG_SOC_FAMILY_INFINEON_CAT1C
+	ARG_UNUSED(design_cfg5_reg_val);
+	reg_val |= (0x1U << ETH_XLNX_GEM_NWCFG_DBUSW_SHIFT);
+#else
 	design_cfg5_reg_val = sys_read32(DEVICE_MMIO_NAMED_GET(dev, mac) +
 					 ETH_XLNX_GEM_DESIGN_CFG5_OFFSET);
 	design_cfg5_reg_val >>= ETH_XLNX_GEM_DESIGN_CFG5_DBUSW_SHIFT;
 	design_cfg5_reg_val &= ETH_XLNX_GEM_NWCFG_DBUSW_MASK;
 	reg_val |= (design_cfg5_reg_val << ETH_XLNX_GEM_NWCFG_DBUSW_SHIFT);
+#endif /* CONFIG_SOC_FAMILY_INFINEON_CAT1C */
 	/* [20..18] MDC clock divider -> managed by the MDIO driver */
 	if (dev_conf->discard_rx_fcs) {
 		/* [17]     Discard FCS from received frames */
