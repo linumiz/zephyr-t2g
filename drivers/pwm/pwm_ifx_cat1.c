@@ -113,6 +113,12 @@ static int ifx_cat1_pwm_init(const struct device *dev)
 		.countInput = CY_TCPWM_INPUT_1,
 		.enableCompareSwap = true,
 		.enablePeriodSwap = true,
+#if (CY_IP_MXTCPWM_VERSION >= 2u)
+		.line_out_sel = CY_TCPWM_OUTPUT_PWM_SIGNAL,
+		.linecompl_out_sel = CY_TCPWM_OUTPUT_INVERTED_PWM_SIGNAL,
+		.line_out_sel_buff = CY_TCPWM_OUTPUT_PWM_SIGNAL,
+		.linecompl_out_sel_buff = CY_TCPWM_OUTPUT_INVERTED_PWM_SIGNAL,
+#endif
 	};
 
 	for (uint8_t i = 0; i < config->num_channels; i++) {
