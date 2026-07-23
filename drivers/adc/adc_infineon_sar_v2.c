@@ -298,6 +298,7 @@ static int ifx_cat1_sar_init(const struct device *dev)
                 return -EIO;
         }
 
+	Cy_SAR2_SetReferenceBufferMode(PASS0_EPASS_MMIO, CY_SAR2_REF_BUF_MODE_ON);
 	config->irq_configure();
 
 	adc_context_unlock_unconditionally(&data->ctx);
