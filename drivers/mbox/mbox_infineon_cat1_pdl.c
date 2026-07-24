@@ -133,6 +133,10 @@ static int ifx_cat1_mailbox_set_enabled(const struct device *dev, uint32_t chann
 		return -EINVAL;
 	}
 
+	if (data->channel_enable[channel] == enable) {
+		return -EALREADY;
+	}
+
 	intr = Cy_IPC_Drv_GetIntrBaseAddr(channel);
 	mask = Cy_IPC_Drv_GetInterruptMask(intr);
 
