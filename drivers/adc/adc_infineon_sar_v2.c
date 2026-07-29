@@ -336,7 +336,7 @@ static DEVICE_API(adc, ifx_cat1_driver_api) = {
 		ifx_cat1_sar_cfg_##n = {						\
 		.base = (PASS_SAR_Type *)DT_INST_REG_ADDR(n),				\
 		.irq_configure = ifx_cat1_adc_irq_configure##n,				\
-		.frequency = DT_INST_PROP_OR(n, clock_frequency, SAR_MAX_FREQ_HZ),	\
+		.frequency = DT_INST_PROP_OR(n, clock_frequency, IFX_SAR_MAX_FREQ_HZ),	\
 		.num_channels = DT_INST_PROP(n, total_channels),			\
 		.clk_dev = DEVICE_DT_GET(DT_PARENT(DT_INST_CLOCKS_CTLR(n))),		\
 		ADC_PERI_CLOCK_INIT(n)							\
