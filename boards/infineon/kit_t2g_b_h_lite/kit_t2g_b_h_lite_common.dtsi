@@ -86,7 +86,7 @@
 
 		sram_m7_1: memory@280d0000 {
 			compatible = "mmio-sram";
-			reg = <0x280d0000 DT_SIZE_K(256)>;
+			reg = <0x280d0000 DT_SIZE_K(192)>;
 		};
 	};
 };
