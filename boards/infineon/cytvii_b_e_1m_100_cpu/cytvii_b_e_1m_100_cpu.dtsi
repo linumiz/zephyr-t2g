@@ -320,10 +320,6 @@ adc2: &adc2 {
             status = "okay";
 };
 
-&clk_hf2 {
-            status = "okay";
-};
-
 &watchdog0 {
             status = "okay";
 };
