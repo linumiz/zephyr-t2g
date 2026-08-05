@@ -24,6 +24,12 @@ properties:
     description:
       TX internal delay setting for the PHY. Required only if interface type is
       PHY_INTERFACE_MODE_RGMII_ID or PHY_INTERFACE_MODE_RGMII_TXID.
+  ti,clk-output-sel:
+    type: int
+    description:
+      Source selection for the CLK_OUT pin (IO_MUX_CFG.CLK_O_SEL). If not
+      specified, the strap/reset value is left unchanged.
+
   ti,interface-type:
     type: string
     required: true

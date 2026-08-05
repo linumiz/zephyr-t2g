@@ -60,6 +60,10 @@ LOG_MODULE_REGISTER(LOG_MODULE_NAME, LOG_LEVEL);
 
 #define DP83867_RGMIICTL1			0x32
 #define DP83867_RGMIIDCTL			0x86
+#define DP83867_IO_MUX_CFG			0x170
+#define DP83867_IO_MUX_CFG_CLK_O_SEL_MASK	GENMASK(12, 8)
+#define DP83867_IO_MUX_CFG_CLK_O_SEL_SHIFT	8
+#define DP83867_IO_MUX_CFG_CLK_O_SEL_INV	0x1F
 
 #define DP83867_RGMII_TX_CLK_DELAY_EN		BIT(1)
 #define DP83867_RGMII_RX_CLK_DELAY_EN		BIT(0)
@@ -111,6 +115,7 @@ struct ti_dp83867_config {
 	const struct device *mdio_dev;
 	uint32_t ti_rx_internal_delay;
 	uint32_t ti_tx_internal_delay;
+	uint32_t ti_clk_output_sel;
 	enum dp83826_interface phy_iface;
 	enum phy_link_speed default_speeds;
 #if DT_ANY_INST_HAS_PROP_STATUS_OKAY(reset_gpios)
@@ -673,6 +678,29 @@ static int phy_ti_dp83867_init(const struct device *dev)
 		}
 	}
 
+	/* Select the CLK_OUT pin source, if specified */
+	if (config->ti_clk_output_sel != DP83867_IO_MUX_CFG_CLK_O_SEL_INV) {
+		uint32_t io_mux_val;
+
+		ret = phy_ti_dp83867_indirect_read(dev, DP83867_IO_MUX_CFG,
+						   &io_mux_val);
+		if (ret) {
+			LOG_ERR("Error reading DP83867_IO_MUX_CFG");
+			return ret;
+		}
+
+		io_mux_val &= ~DP83867_IO_MUX_CFG_CLK_O_SEL_MASK;
+		io_mux_val |= ((config->ti_clk_output_sel & 0x1F) <<
+			       DP83867_IO_MUX_CFG_CLK_O_SEL_SHIFT);
+
+		ret = phy_ti_dp83867_indirect_write(dev, DP83867_IO_MUX_CFG,
+						    io_mux_val);
+		if (ret) {
+			LOG_ERR("Error writing DP83867_IO_MUX_CFG");
+			return ret;
+		}
+	}
+
 	/* Verify fifo depth value */
 	ret = phy_ti_dp83867_read(dev, PHY_TI_DP83867_PHYCR, &phycr_val);
 	if (ret) {
@@ -753,6 +781,8 @@ static DEVICE_API(ethphy, ti_dp83867_phy_api) = {
 							 DP83867_RGMII_TX_CLK_DELAY_INV),          \
 		.ti_tx_internal_delay = DT_INST_PROP_OR(n, ti_tx_internal_delay,                   \
 							 DP83867_RGMII_RX_CLK_DELAY_INV),          \
+		.ti_clk_output_sel = DT_INST_PROP_OR(n, ti_clk_output_sel,                       \
+					DP83867_IO_MUX_CFG_CLK_O_SEL_INV),                         \
 		.phy_iface = DT_INST_ENUM_IDX(n, ti_interface_type),                               \
 		.default_speeds = PHY_INST_GENERATE_DEFAULT_SPEEDS(n),				   \
 		.rxctrl_strap_quirk = DT_INST_PROP(n, ti_dp83867_rxctrl_strap_quirk),              \
