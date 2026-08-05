@@ -138,8 +138,8 @@
                 #clock-cells = <0>;
                 compatible = "infineon,cat1-hf-clock";
                 reg = <2>;
-                clocks = <&pll0>;
-                divider = <2>;
+                clocks = <&clk_ilo0>;
+                divider = <1>;
                 status = "disabled";
             };
         };
