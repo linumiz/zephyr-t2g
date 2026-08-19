@@ -192,6 +192,30 @@ can0: &can0_1 {
         status = "okay";
 };
 
+&tcpwm3_61 {
+	status = "okay";
+	frequency = <50000>;
+
+	pwm3_61 {
+		pinctrl-0 = <&p16_1_pwm3_61_line_out>;
+		pinctrl-names = "default";
+		clocks = <&peri0_group1_16bit_1>;
+		status = "okay";
+	};
+};
+
+&tcpwm3_62 {
+	status = "okay";
+	frequency = <50000>;
+
+	pwm3_62 {
+		pinctrl-0 = <&p16_2_pwm3_62_line_out>;
+		pinctrl-names = "default";
+		clocks = <&peri0_group1_16bit_2>;
+		status = "okay";
+	};
+};
+
 &dma1 {
 	status = "okay";
 };
@@ -301,5 +325,13 @@ can0: &can0_1 {
 };
 
 &peri0_group1_16bit_0 {
+	status = "okay";
+};
+
+&peri0_group1_16bit_1 {
+	status = "okay";
+};
+
+&peri0_group1_16bit_2 {
 	status = "okay";
 };
