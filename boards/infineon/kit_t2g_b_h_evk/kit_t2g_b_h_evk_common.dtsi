@@ -64,6 +64,13 @@
 		};
 	};
 
+	transceiver0: can-phy0 {
+		compatible = "can-transceiver-gpio";
+		enable-gpios = <&gpio_prt1 0 GPIO_ACTIVE_LOW>;
+		max-bitrate = <5000000>;
+		#phy-cells = <0>;
+	};
+
 	reserved-memory {
                 #address-cells = <1>;
                 #size-cells = <1>;
@@ -178,6 +185,7 @@ can0: &can0_1 {
         frequency = <40000000>;
         pinctrl-0 = <&p0_2_can0_1_tx &p0_3_can0_1_rx>;
         pinctrl-names = "default";
+	phys = <&transceiver0>;
 };
 
 &canfd0 {
@@ -185,6 +193,14 @@ can0: &can0_1 {
 };
 
 &dma1 {
+	status = "okay";
+};
+
+&gpio_prt0 {
+	status = "okay";
+};
+
+&gpio_prt1 {
 	status = "okay";
 };
 
