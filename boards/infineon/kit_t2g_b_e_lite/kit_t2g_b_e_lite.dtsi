@@ -170,6 +170,42 @@ i2c0: &scb4 {
 	status = "okay";
 };
 
+&tcpwm0_9 {
+	status = "okay";
+	frequency = <50000>;
+
+	pwm0_9 {
+		pinctrl-0 = <&p5_0_pwm0_9_line_out>;
+		pinctrl-names = "default";
+		clocks = <&peri0_group0_16bit_1>;
+		status = "okay";
+	};
+};
+
+&tcpwm0_10 {
+	status = "okay";
+	frequency = <50000>;
+
+	pwm0_10 {
+		pinctrl-0 = <&p5_1_pwm0_10_line_out>;
+		pinctrl-names = "default";
+		clocks = <&peri0_group0_16bit_1>;
+		status = "okay";
+	};
+};
+
+&tcpwm0_11 {
+	status = "okay";
+	frequency = <50000>;
+
+	pwm0_11 {
+		pinctrl-0 = <&p5_2_pwm0_11_line_out>;
+		pinctrl-names = "default";
+		clocks = <&peri0_group0_16bit_1>;
+		status = "okay";
+	};
+};
+
 &intmux_ch0 {
 	status = "okay";
 };
@@ -199,6 +235,10 @@ i2c0: &scb4 {
 };
 
 &intmux_ch7 {
+	status = "okay";
+};
+
+&clk_peri0 {
 	status = "okay";
 };
 
@@ -251,5 +291,9 @@ i2c0: &scb4 {
 };
 
 &peri0_group0_16bit_0 {
+	status = "okay";
+};
+
+&peri0_group0_16bit_1 {
 	status = "okay";
 };
