@@ -229,6 +229,18 @@ uart3: &scb3 {
 	status = "okay";
 };
 
+&tcpwm0_21 {
+	status = "okay";
+	frequency = <50000>;
+
+	pwm0_21 {
+		pinctrl-0 = <&p8_2_pwm0_21_line_out>;
+		pinctrl-names = "default";
+		clocks = <&peri0_group0_16bit_0>;
+		status = "okay";
+	};
+};
+
 &eco {
 	status = "okay";
 };
@@ -270,5 +282,29 @@ uart3: &scb3 {
 };
 
 &peri0_group0_8bit_2 {
+	status = "okay";
+};
+
+&gpio_prt12 {
+	status = "okay";
+};
+
+&gpio_prt14 {
+	status = "okay";
+};
+
+&gpio_prt17 {
+	status = "okay";
+};
+
+&gpio_prt19 {
+	status = "okay";
+};
+
+&gpio_prt23 {
+	status = "okay";
+};
+
+&peri0_group0_16bit_0 {
 	status = "okay";
 };
