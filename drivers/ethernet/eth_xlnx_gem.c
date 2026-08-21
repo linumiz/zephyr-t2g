@@ -918,13 +918,24 @@ static void eth_xlnx_gem_configure_clocks(const struct device *dev,
 	ARG_UNUSED(div0);
 	ARG_UNUSED(div1);
 	clk_ctrl_reg = sys_read32(DEVICE_MMIO_NAMED_GET(dev, clkc));
-	clk_ctrl_reg |= ETH_XLNX_GEM_CAT1C_CTL_ENABLE_BIT |
-			ETH_XLNX_GEM_CAT1C_CTL_RGMII_BIT;
+	clk_ctrl_reg |= ETH_XLNX_GEM_CAT1C_CTL_ENABLE_BIT;
+
 	if (PHY_LINK_IS_SPEED_100M(state->speed)) {
 		clk_ctrl_reg |= ETH_XLNX_GEM_CAT1C_CTL_REFCLK_DIV_BIT;
 	} else {
 		clk_ctrl_reg &= ~ETH_XLNX_GEM_CAT1C_CTL_REFCLK_DIV_BIT;
 	}
+
+	clk_ctrl_reg &= ~ETH_XLNX_GEM_CAT1C_CTL_MODE_MASK;
+#if DT_INST_ENUM_HAS_VALUE(0, phy_connection_type, gmii)
+	clk_ctrl_reg |= ETH_XLNX_GEM_CAT1C_CTL_GMII_BIT;
+#elif DT_INST_ENUM_HAS_VALUE(0, phy_connection_type, rgmii)
+	clk_ctrl_reg |= ETH_XLNX_GEM_CAT1C_CTL_RGMII_BIT;
+#elif DT_INST_ENUM_HAS_VALUE(0, phy_connection_type, rmii)
+	clk_ctrl_reg |= ETH_XLNX_GEM_CAT1C_CTL_RMII_BIT;
+	clk_ctrl_reg &= ~ETH_XLNX_GEM_CAT1C_CTL_REFCLK_DIV_BIT;
+#endif
+
 	sys_write32(clk_ctrl_reg, DEVICE_MMIO_NAMED_GET(dev, clkc));
 #endif /* CONFIG_SOC_XILINX_ZYNQMP / _ZYNQ7000 / _INFINEON_CAT1C */
 
