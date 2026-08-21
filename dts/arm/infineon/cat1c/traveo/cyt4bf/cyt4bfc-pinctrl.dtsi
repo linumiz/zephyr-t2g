@@ -1895,6 +1895,132 @@
 				pinmux = <DT_CAT1_PINMUX(0, 3, HSIOM_SEL_ACT_9)>;
 				input-enable;
 			};
+
+			/* Gigabit Ethernet 0 (RGMII) + MDIO - HSIOM ACT_12 */
+			/omit-if-no-ref/ p3_0_eth0_mdio: p3_0_eth0_mdio {
+				pinmux = <DT_CAT1_PINMUX(3, 0, HSIOM_SEL_ACT_12)>;
+				drive-push-pull;
+				input-enable;
+			};
+			/omit-if-no-ref/ p3_1_eth0_mdc: p3_1_eth0_mdc {
+				pinmux = <DT_CAT1_PINMUX(3, 1, HSIOM_SEL_ACT_12)>;
+				drive-push-pull;
+			};
+			/omit-if-no-ref/ p18_0_eth0_ref_clk: p18_0_eth0_ref_clk {
+				pinmux = <DT_CAT1_PINMUX(18, 0, HSIOM_SEL_ACT_12)>;
+				input-enable;
+			};
+			/omit-if-no-ref/ p18_1_eth0_tx_ctl: p18_1_eth0_tx_ctl {
+				pinmux = <DT_CAT1_PINMUX(18, 1, HSIOM_SEL_ACT_12)>;
+				drive-push-pull;
+			};
+			/omit-if-no-ref/ p18_3_eth0_tx_clk: p18_3_eth0_tx_clk {
+				pinmux = <DT_CAT1_PINMUX(18, 3, HSIOM_SEL_ACT_12)>;
+				drive-push-pull;
+			};
+			/omit-if-no-ref/ p18_4_eth0_txd_0: p18_4_eth0_txd_0 {
+				pinmux = <DT_CAT1_PINMUX(18, 4, HSIOM_SEL_ACT_12)>;
+				drive-push-pull;
+			};
+			/omit-if-no-ref/ p18_5_eth0_txd_1: p18_5_eth0_txd_1 {
+				pinmux = <DT_CAT1_PINMUX(18, 5, HSIOM_SEL_ACT_12)>;
+				drive-push-pull;
+			};
+			/omit-if-no-ref/ p18_6_eth0_txd_2: p18_6_eth0_txd_2 {
+				pinmux = <DT_CAT1_PINMUX(18, 6, HSIOM_SEL_ACT_12)>;
+				drive-push-pull;
+			};
+			/omit-if-no-ref/ p18_7_eth0_txd_3: p18_7_eth0_txd_3 {
+				pinmux = <DT_CAT1_PINMUX(18, 7, HSIOM_SEL_ACT_12)>;
+				drive-push-pull;
+			};
+			/omit-if-no-ref/ p19_0_eth0_rxd_0: p19_0_eth0_rxd_0 {
+				pinmux = <DT_CAT1_PINMUX(19, 0, HSIOM_SEL_ACT_12)>;
+				input-enable;
+			};
+			/omit-if-no-ref/ p19_1_eth0_rxd_1: p19_1_eth0_rxd_1 {
+				pinmux = <DT_CAT1_PINMUX(19, 1, HSIOM_SEL_ACT_12)>;
+				input-enable;
+			};
+			/omit-if-no-ref/ p19_2_eth0_rxd_2: p19_2_eth0_rxd_2 {
+				pinmux = <DT_CAT1_PINMUX(19, 2, HSIOM_SEL_ACT_12)>;
+				input-enable;
+			};
+			/omit-if-no-ref/ p19_3_eth0_rxd_3: p19_3_eth0_rxd_3 {
+				pinmux = <DT_CAT1_PINMUX(19, 3, HSIOM_SEL_ACT_12)>;
+				input-enable;
+			};
+			/omit-if-no-ref/ p21_5_eth0_rx_ctl: p21_5_eth0_rx_ctl {
+				pinmux = <DT_CAT1_PINMUX(21, 5, HSIOM_SEL_ACT_12)>;
+				input-enable;
+			};
+			/omit-if-no-ref/ p23_3_eth0_rx_clk: p23_3_eth0_rx_clk {
+				pinmux = <DT_CAT1_PINMUX(23, 3, HSIOM_SEL_ACT_12)>;
+				input-enable;
+			};
+
+			/* Gigabit Ethernet 1 (RGMII, RJ-45) + MDIO - HSIOM ACT_15 */
+			/omit-if-no-ref/ p26_0_eth1_ref_clk: p26_0_eth1_ref_clk {
+				pinmux = <DT_CAT1_PINMUX(26, 0, HSIOM_SEL_ACT_15)>;
+				input-enable;
+			};
+			/omit-if-no-ref/ p26_1_eth1_tx_ctl: p26_1_eth1_tx_ctl {
+				pinmux = <DT_CAT1_PINMUX(26, 1, HSIOM_SEL_ACT_15)>;
+				drive-push-pull;
+			};
+			/omit-if-no-ref/ p26_2_eth1_tx_clk: p26_2_eth1_tx_clk {
+				pinmux = <DT_CAT1_PINMUX(26, 2, HSIOM_SEL_ACT_15)>;
+				drive-push-pull;
+			};
+			/omit-if-no-ref/ p26_3_eth1_txd_0: p26_3_eth1_txd_0 {
+				pinmux = <DT_CAT1_PINMUX(26, 3, HSIOM_SEL_ACT_15)>;
+				drive-push-pull;
+			};
+			/omit-if-no-ref/ p26_4_eth1_txd_1: p26_4_eth1_txd_1 {
+				pinmux = <DT_CAT1_PINMUX(26, 4, HSIOM_SEL_ACT_15)>;
+				drive-push-pull;
+			};
+			/omit-if-no-ref/ p26_5_eth1_txd_2: p26_5_eth1_txd_2 {
+				pinmux = <DT_CAT1_PINMUX(26, 5, HSIOM_SEL_ACT_15)>;
+				drive-push-pull;
+			};
+			/omit-if-no-ref/ p26_6_eth1_txd_3: p26_6_eth1_txd_3 {
+				pinmux = <DT_CAT1_PINMUX(26, 6, HSIOM_SEL_ACT_15)>;
+				drive-push-pull;
+			};
+			/omit-if-no-ref/ p26_7_eth1_rxd_0: p26_7_eth1_rxd_0 {
+				pinmux = <DT_CAT1_PINMUX(26, 7, HSIOM_SEL_ACT_15)>;
+				input-enable;
+			};
+			/omit-if-no-ref/ p27_0_eth1_rxd_1: p27_0_eth1_rxd_1 {
+				pinmux = <DT_CAT1_PINMUX(27, 0, HSIOM_SEL_ACT_15)>;
+				input-enable;
+			};
+			/omit-if-no-ref/ p27_1_eth1_rxd_2: p27_1_eth1_rxd_2 {
+				pinmux = <DT_CAT1_PINMUX(27, 1, HSIOM_SEL_ACT_15)>;
+				input-enable;
+			};
+			/omit-if-no-ref/ p27_2_eth1_rxd_3: p27_2_eth1_rxd_3 {
+				pinmux = <DT_CAT1_PINMUX(27, 2, HSIOM_SEL_ACT_15)>;
+				input-enable;
+			};
+			/omit-if-no-ref/ p27_3_eth1_rx_ctl: p27_3_eth1_rx_ctl {
+				pinmux = <DT_CAT1_PINMUX(27, 3, HSIOM_SEL_ACT_15)>;
+				input-enable;
+			};
+			/omit-if-no-ref/ p27_4_eth1_rx_clk: p27_4_eth1_rx_clk {
+				pinmux = <DT_CAT1_PINMUX(27, 4, HSIOM_SEL_ACT_15)>;
+				input-enable;
+			};
+			/omit-if-no-ref/ p27_5_eth1_mdio: p27_5_eth1_mdio {
+				pinmux = <DT_CAT1_PINMUX(27, 5, HSIOM_SEL_ACT_15)>;
+				drive-push-pull;
+				input-enable;
+			};
+			/omit-if-no-ref/ p27_6_eth1_mdc: p27_6_eth1_mdc {
+				pinmux = <DT_CAT1_PINMUX(27, 6, HSIOM_SEL_ACT_15)>;
+				drive-push-pull;
+			};
 		};
 	};
 };

@@ -8,6 +8,7 @@
 #include <mem.h>
 #include <zephyr/dt-bindings/pinctrl/ifx_cat1-pinctrl.h>
 #include <zephyr/dt-bindings/memory-attr/memory-attr-arm.h>
+#include <zephyr/dt-bindings/ethernet/xlnx_gem.h>
 
 / {
 	cpus {
@@ -3731,6 +3732,59 @@
 			reg = <0xa0110000 DT_SIZE_K(64)>;
 			zephyr,memory-region = "M7_1_DTCM";
 			zephyr,memory-attr = <DT_MEM_ARM(ATTR_MPU_RAM_NOCACHE)>;
+		};
+	};
+
+	eth0: ethernet@40481000 {
+		compatible = "xlnx,gem";
+		reg = <0x40481000 0x1000>, <0x40480000 0x1000>;
+		reg-names = "mac", "clkc";
+		interrupt-parent = <&intmux_ch3>;
+		interrupts = <556 0>;
+		amba-ahb-burst-length = <XLNX_GEM_AMBA_AHB_BURST_INCR4>;
+		hw-rx-buffer-size = <XLNX_GEM_HW_RX_BUFFER_SIZE_8KB>;
+		hw-rx-buffer-offset = <0>;
+		hw-tx-buffer-size-full;
+		rx-buffer-descriptors = <16>;
+		tx-buffer-descriptors = <16>;
+		rx-buffer-size = <1536>;
+		tx-buffer-size = <1536>;
+		discard-rx-fcs;
+		unicast-hash;
+		status = "disabled";
+
+		eth0_mdio: mdio {
+			compatible = "xlnx,gem-mdio";
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "disabled";
+		};
+	};
+
+	eth1: ethernet@40491000 {
+		compatible = "xlnx,gem";
+		reg = <0x40491000 0x1000>, <0x40490000 0x1000>;
+		reg-names = "mac", "clkc";
+		interrupt-parent = <&intmux_ch3>;
+		interrupts = <559 0>;
+		clock-frequency = <124999999>;
+		amba-ahb-burst-length = <XLNX_GEM_AMBA_AHB_BURST_INCR4>;
+		hw-rx-buffer-size = <XLNX_GEM_HW_RX_BUFFER_SIZE_8KB>;
+		hw-rx-buffer-offset = <0>;
+		hw-tx-buffer-size-full;
+		rx-buffer-descriptors = <16>;
+		tx-buffer-descriptors = <16>;
+		rx-buffer-size = <1536>;
+		tx-buffer-size = <1536>;
+		discard-rx-fcs;
+		unicast-hash;
+		status = "disabled";
+
+		eth1_mdio: mdio {
+			compatible = "xlnx,gem-mdio";
+			#address-cells = <1>;
+			#size-cells = <0>;
+			status = "disabled";
 		};
 	};
 };
