@@ -41,3 +41,27 @@
 &flash_controller {
 	status = "okay";
 };
+
+&eth0 {
+	status = "okay";
+	pinctrl-0 = <&p18_4_eth0_txd_0 &p18_5_eth0_txd_1 &p18_0_eth0_ref_clk
+		     &p18_1_eth0_tx_en &p19_0_eth0_rxd_0 &p19_1_eth0_rxd_1
+		     &p21_5_eth0_rx_ctl>;
+	pinctrl-names = "default";
+	phy-connection-type = "rmii";
+	phy-handle = <&eth0_phy>;
+	clock-frequency = <50000000>;
+	local-mac-address = [ b0 19 21 67 36 00  ];
+};
+
+&eth0_mdio {
+	status = "okay";
+	pinctrl-0 = <&p3_1_eth0_mdc &p3_0_eth0_mdio>;
+	pinctrl-names = "default";
+
+	eth0_phy: phy@0 {
+		compatible = "ethernet-phy";
+		reg = <0x0>;
+		status = "okay";
+	};
+};

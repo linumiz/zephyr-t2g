@@ -1171,6 +1171,52 @@
 				pinmux = <DT_CAT1_PINMUX(12, 1, HSIOM_SEL_ACT_9)>;
 				input-enable;
 			};
+
+			/omit-if-no-ref/ p18_0_eth0_ref_clk: p18_0_eth0_ref_clk {
+				pinmux = <DT_CAT1_PINMUX(18, 0, HSIOM_SEL_ACT_12)>;
+				input-enable;
+			};
+
+			/omit-if-no-ref/ p18_4_eth0_txd_0: p18_4_eth0_txd_0 {
+				pinmux = <DT_CAT1_PINMUX(18, 4, HSIOM_SEL_ACT_12)>;
+				drive-push-pull;
+			};
+
+			/omit-if-no-ref/ p18_5_eth0_txd_1: p18_5_eth0_txd_1 {
+				pinmux = <DT_CAT1_PINMUX(18, 5, HSIOM_SEL_ACT_12)>;
+				drive-push-pull;
+			};
+
+			/omit-if-no-ref/ p18_1_eth0_tx_en: p18_1_eth0_tx_en {
+				pinmux = <DT_CAT1_PINMUX(18, 1, HSIOM_SEL_ACT_12)>;
+				drive-push-pull;
+			};
+
+			/omit-if-no-ref/ p19_0_eth0_rxd_0: p19_0_eth0_rxd_0 {
+				pinmux = <DT_CAT1_PINMUX(19, 0, HSIOM_SEL_ACT_12)>;
+				input-enable;
+			};
+
+			/omit-if-no-ref/ p19_1_eth0_rxd_1: p19_1_eth0_rxd_1 {
+				pinmux = <DT_CAT1_PINMUX(19, 1, HSIOM_SEL_ACT_12)>;
+				input-enable;
+			};
+
+			/omit-if-no-ref/ p21_5_eth0_rx_ctl: p21_5_eth0_rx_ctl {
+				pinmux = <DT_CAT1_PINMUX(21, 5, HSIOM_SEL_ACT_12)>;
+				input-enable;
+			};
+
+			/omit-if-no-ref/ p3_1_eth0_mdc: p3_1_eth0_mdc {
+				pinmux = <DT_CAT1_PINMUX(3, 1, HSIOM_SEL_ACT_12)>;
+				drive-push-pull;
+			};
+
+			/omit-if-no-ref/ p3_0_eth0_mdio: p3_0_eth0_mdio {
+				pinmux = <DT_CAT1_PINMUX(3, 0, HSIOM_SEL_ACT_12)>;
+				drive-push-pull;
+				input-enable;
+			};
 		};
 	};
 };
