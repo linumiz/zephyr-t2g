@@ -41,3 +41,33 @@
 &flash_controller {
 	status = "okay";
 };
+
+&eth1 {
+	status = "okay";
+	pinctrl-0 = <&p26_3_eth1_txd_0 &p26_4_eth1_txd_1 &p26_5_eth1_txd_2
+		     &p26_6_eth1_txd_3 &p26_2_eth1_tx_clk &p26_1_eth1_tx_ctl
+		     &p26_7_eth1_rxd_0 &p27_0_eth1_rxd_1 &p27_1_eth1_rxd_2
+		     &p27_2_eth1_rxd_3 &p27_4_eth1_rx_clk &p27_3_eth1_rx_ctl
+		     &p26_0_eth1_ref_clk>;
+	pinctrl-names = "default";
+	phy-connection-type = "rgmii";
+	phy-handle = <&eth1_phy>;
+	clock-frequency = <125000000>;
+	local-mac-address = [b0 19 21 67 36 00];
+};
+
+&eth1_mdio {
+	status = "okay";
+	pinctrl-0 = <&p27_6_eth1_mdc &p27_5_eth1_mdio>;
+	pinctrl-names = "default";
+
+	eth1_phy: phy@0 {
+		compatible = "ti,dp83867";
+		reg = <0x0>;
+		status = "okay";
+		ti,interface-type = "rgmii-id";
+		ti,rx-internal-delay = <8>;
+		ti,tx-internal-delay = <8>;
+		ti,clk-output-sel = <1>;
+	};
+};

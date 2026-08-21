@@ -1802,6 +1802,69 @@
 				pinmux = <DT_CAT1_PINMUX(0, 3, HSIOM_SEL_ACT_9)>;
 				input-enable;
 			};
+
+			/* Gigabit Ethernet 1 (RGMII, RJ-45) + MDIO - HSIOM ACT_15 */
+			/omit-if-no-ref/ p26_0_eth1_ref_clk: p26_0_eth1_ref_clk {
+				pinmux = <DT_CAT1_PINMUX(26, 0, HSIOM_SEL_ACT_15)>;
+				input-enable;
+			};
+			/omit-if-no-ref/ p26_1_eth1_tx_ctl: p26_1_eth1_tx_ctl {
+				pinmux = <DT_CAT1_PINMUX(26, 1, HSIOM_SEL_ACT_15)>;
+				drive-push-pull;
+			};
+			/omit-if-no-ref/ p26_2_eth1_tx_clk: p26_2_eth1_tx_clk {
+				pinmux = <DT_CAT1_PINMUX(26, 2, HSIOM_SEL_ACT_15)>;
+				drive-push-pull;
+			};
+			/omit-if-no-ref/ p26_3_eth1_txd_0: p26_3_eth1_txd_0 {
+				pinmux = <DT_CAT1_PINMUX(26, 3, HSIOM_SEL_ACT_15)>;
+				drive-push-pull;
+			};
+			/omit-if-no-ref/ p26_4_eth1_txd_1: p26_4_eth1_txd_1 {
+				pinmux = <DT_CAT1_PINMUX(26, 4, HSIOM_SEL_ACT_15)>;
+				drive-push-pull;
+			};
+			/omit-if-no-ref/ p26_5_eth1_txd_2: p26_5_eth1_txd_2 {
+				pinmux = <DT_CAT1_PINMUX(26, 5, HSIOM_SEL_ACT_15)>;
+				drive-push-pull;
+			};
+			/omit-if-no-ref/ p26_6_eth1_txd_3: p26_6_eth1_txd_3 {
+				pinmux = <DT_CAT1_PINMUX(26, 6, HSIOM_SEL_ACT_15)>;
+				drive-push-pull;
+			};
+			/omit-if-no-ref/ p26_7_eth1_rxd_0: p26_7_eth1_rxd_0 {
+				pinmux = <DT_CAT1_PINMUX(26, 7, HSIOM_SEL_ACT_15)>;
+				input-enable;
+			};
+			/omit-if-no-ref/ p27_0_eth1_rxd_1: p27_0_eth1_rxd_1 {
+				pinmux = <DT_CAT1_PINMUX(27, 0, HSIOM_SEL_ACT_15)>;
+				input-enable;
+			};
+			/omit-if-no-ref/ p27_1_eth1_rxd_2: p27_1_eth1_rxd_2 {
+				pinmux = <DT_CAT1_PINMUX(27, 1, HSIOM_SEL_ACT_15)>;
+				input-enable;
+			};
+			/omit-if-no-ref/ p27_2_eth1_rxd_3: p27_2_eth1_rxd_3 {
+				pinmux = <DT_CAT1_PINMUX(27, 2, HSIOM_SEL_ACT_15)>;
+				input-enable;
+			};
+			/omit-if-no-ref/ p27_3_eth1_rx_ctl: p27_3_eth1_rx_ctl {
+				pinmux = <DT_CAT1_PINMUX(27, 3, HSIOM_SEL_ACT_15)>;
+				input-enable;
+			};
+			/omit-if-no-ref/ p27_4_eth1_rx_clk: p27_4_eth1_rx_clk {
+				pinmux = <DT_CAT1_PINMUX(27, 4, HSIOM_SEL_ACT_15)>;
+				input-enable;
+			};
+			/omit-if-no-ref/ p27_5_eth1_mdio: p27_5_eth1_mdio {
+				pinmux = <DT_CAT1_PINMUX(27, 5, HSIOM_SEL_ACT_15)>;
+				drive-push-pull;
+				input-enable;
+			};
+			/omit-if-no-ref/ p27_6_eth1_mdc: p27_6_eth1_mdc {
+				pinmux = <DT_CAT1_PINMUX(27, 6, HSIOM_SEL_ACT_15)>;
+				drive-push-pull;
+			};
 		};
 	};
 };
