@@ -95,6 +95,7 @@ static int ifx_cat1_flash_write(const struct device *dev, off_t offset,
 	const struct ifx_cat1_flash_config *cfg = dev->config;
 	struct ifx_cat1_flash_data *dev_data = dev->data;
 	const uint8_t *src = data;
+	uint8_t prog_buf[CY_FLASH_SIZEOF_ROW] __aligned(32);
 	uint32_t addr;
 	cy_en_flashdrv_status_t st;
 	int ret = 0;
@@ -125,7 +126,24 @@ static int ifx_cat1_flash_write(const struct device *dev, off_t offset,
 	k_mutex_lock(&dev_data->lock, K_FOREVER);
 
 	while (len > 0) {
-		st = Cy_Flash_ProgramRow(addr, (const uint32_t *)src);
+		memcpy(prog_buf, src, cfg->write_block_size);
+
+		if (is_work_flash_region(cfg->base_addr)) {
+			cy_stc_flash_programrow_config_t prog = {
+				.destAddr = (const uint32_t *)addr,
+				.dataAddr = (const uint32_t *)prog_buf,
+				.blocking = CY_FLASH_PROGRAMROW_BLOCKING,
+				.skipBC   = CY_FLASH_PROGRAMROW_SKIP_BLANK_CHECK,
+				.dataSize = (cy_en_flash_programrow_datasize_t)LOG2(cfg->write_block_size),
+				.dataLoc  = CY_FLASH_PROGRAMROW_DATA_LOCATION_SRAM,
+				.intrMask = CY_FLASH_PROGRAMROW_NOT_SET_INTR_MASK,
+			};
+
+			st = Cy_Flash_Program_WorkFlash(&prog);
+		} else {
+			st = Cy_Flash_ProgramRow(addr, (const uint32_t *)prog_buf);
+		}
+
 		if (st != CY_FLASH_DRV_SUCCESS) {
 			LOG_ERR("Write failed at 0x%08x (err 0x%x)", addr, st);
 			ret = -EIO;
