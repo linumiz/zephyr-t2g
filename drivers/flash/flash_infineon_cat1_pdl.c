@@ -57,6 +57,29 @@ static void ifx_cache_invalidate(uint32_t addr, size_t len)
 #endif
 }
 
+static void ifx_work_flash_read(uint32_t addr, uint8_t *data, size_t len, uint32_t block)
+{
+	ifx_cache_invalidate(addr, len);
+
+	while (len > 0) {
+		size_t chunk = MIN(block - (addr & (block - 1)), len);
+		cy_stc_flash_blankcheck_config_t bc = {
+			.addrToBeChecked = (const uint32_t *)addr,
+			.numOfWordsToBeChecked = DIV_ROUND_UP(chunk, sizeof(uint32_t)),
+		};
+
+		if (Cy_Flash_BlankCheck(&bc, CY_FLASH_DRIVER_BLOCKING) == CY_FLASH_DRV_SUCCESS) {
+			memset(data, 0xff, chunk);
+		} else {
+			memcpy(data, (const void *)addr, chunk);
+		}
+
+		addr += chunk;
+		data += chunk;
+		len -= chunk;
+	}
+}
+
 static int ifx_cat1_flash_read(const struct device *dev, off_t offset,
 			       void *data, size_t len)
 {
@@ -80,6 +103,11 @@ static int ifx_cat1_flash_read(const struct device *dev, off_t offset,
 	}
 
 	addr = cfg->base_addr + (uint32_t)offset;
+
+	if (is_work_flash_region(cfg->base_addr)) {
+		ifx_work_flash_read(addr, data, len, cfg->write_block_size);
+		return 0;
+	}
 
 	ifx_cache_invalidate(cfg->base_addr + (uint32_t)offset,
 			     (size_t)(addr - (cfg->base_addr + (uint32_t)offset)));
