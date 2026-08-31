@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 Linumiz GmbH 
+ * Copyright (c) 2025 Linumiz GmbH
  *
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -18,7 +18,8 @@
 		clk_ilo: clk_ilo {
 			#clock-cells = <0>;
 			compatible = "fixed-clock";
-			status = "disabled";
+			clock-frequency = <32768>;
+			status = "okay";
 		};
 
 		path-source {
@@ -310,8 +311,8 @@
 				#clock-cells = <0>;
 				compatible = "infineon,cat1-hf-clock";
 				reg = <13>;
-				divider = <0>;
-				clocks = <&pll7>;
+				divider = <1>;
+				clocks = <&clk_ilo>;
 				status = "disabled";
 			};
 		};
