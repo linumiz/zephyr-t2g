@@ -152,6 +152,9 @@ static DEVICE_API(clock_control, clock_control_ifx_cat1_api) = {
 #define IFX_CLOCK_PATH_MUX(node_id) DT_REG_ADDR(DT_CLOCKS_CTLR(node_id))
 #define IFX_CLOCK_ROOT_MUX(node_id) DT_REG_ADDR(DT_CLOCKS_CTLR(node_id))
 
+#define IFX_CLOCK_DIRECT_PATH_CONFIG(node_id) \
+	[DT_REG_ADDR(node_id)] = DT_REG_ADDR(DT_CLOCKS_CTLR(node_id))
+
 #define IFX_CLOCK_PLL_FOREACH(fn)          DT_FOREACH_CHILD(DT_PATH(clocks, pll), fn)
 #define IFX_CLOCK_PLL_FOREACH_SEP(fn, sep) DT_FOREACH_CHILD_SEP(DT_PATH(clocks, pll), fn, sep)
 
@@ -181,7 +184,7 @@ static DEVICE_API(clock_control, clock_control_ifx_cat1_api) = {
 
 static const struct ifx_clock_config ifx_clock_config = {
 	.clkpath = {IFX_CLOCK_PLL_FOREACH_SEP(IFX_CLOCK_PATH_MUX, (, )),
-		    IFX_CLOCK_DIRECT_FOREACH_SEP(IFX_CLOCK_PATH_MUX, (, ))},
+		    IFX_CLOCK_DIRECT_FOREACH_SEP(IFX_CLOCK_DIRECT_PATH_CONFIG, (, ))},
 	.pll_configs = {IFX_CLOCK_PLL_FOREACH_SEP(IFX_CLOCK_PLL_CONFIG, (, ))},
 	.pll_enable = {IFX_CLOCK_PLL_FOREACH_SEP(DT_NODE_HAS_STATUS_OKAY, (, ))},
 	.hf_configs = {IFX_CLOCK_HF_FOREACH_SEP(IFX_CLOCK_HF_CONFIG, (, ))}};
