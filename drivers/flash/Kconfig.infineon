@@ -99,3 +99,15 @@ config FLASH_IFX_SMIF
 	  Enable the native Infineon SMIF (Serial Memory Interface) controller
 	  core: the register engine and per-core controller device shared by the
 	  NOR, HyperFlash and HyperRAM memory drivers.
+
+config FLASH_IFX_SMIF_NOR
+	bool "Infineon SMIF NOR flash device"
+	default y
+	depends on FLASH_IFX_SMIF
+	depends on DT_HAS_INFINEON_SMIF_NOR_FLASH_ENABLED
+	select FLASH_HAS_DRIVER_ENABLED
+	select FLASH_HAS_PAGE_LAYOUT
+	select FLASH_HAS_EXPLICIT_ERASE
+	help
+	  Enable the Infineon SMIF serial NOR flash device driver, covering
+	  single, dual, quad and octal DDR (OPI) NOR devices.
