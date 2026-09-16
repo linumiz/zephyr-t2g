@@ -3787,4 +3787,13 @@
 			status = "disabled";
 		};
 	};
+
+	smif0: flash-controller@40420000 {
+		compatible = "infineon,smif-v2";
+		reg = <0x40420000 0x10000>;
+		clocks = <&clk_hf6>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+		status = "disabled";
+	};
 };
