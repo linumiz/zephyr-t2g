@@ -1,0 +1,54 @@
+# Copyright (c) 2026 Linumiz
+#
+# SPDX-License-Identifier: Apache-2.0
+
+description: Common properties for Infineon SMIF memory devices
+
+include: [base.yaml]
+
+properties:
+  reg:
+    required: true
+
+  size:
+    type: int
+    required: true
+
+  write-block-size:
+    type: int
+    required: true
+
+  erase-block-size:
+    type: int
+    required: true
+
+  address-bytes:
+    type: int
+    default: 3
+    enum:
+      - 3
+      - 4
+
+  data-select:
+    type: int
+    default: 0
+    enum:
+      - 0
+      - 1
+      - 2
+      - 3
+    description: |
+      Routing of the device data lines (IO0..IO7) onto the controller physical
+      spi_data[7:0] pins (DEVICE.CTL.DATA_SEL). 0 = straight (IO0->spi_data[0]
+      ...); 2 selects spi_data[7:4], e.g. the second device of a dual-quad pair.
+
+  spi-max-frequency:
+    type: int
+
+  sdl-tap:
+    type: int
+    default: 7
+    description: |
+      Static delay-line tap (DEVICE.RX_CAPTURE_CONFIG POS/NEG_SDL_TAP_SEL) used
+      to centre the read-data capture within the DQS eye on SMIF v4. Ignored on
+      SMIF v2, which uses the controller-level capture clock select.
