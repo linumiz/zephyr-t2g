@@ -122,3 +122,15 @@ config FLASH_IFX_SMIF_HYPERBUS
 	  Internal: the shared Infineon SMIF HyperBus transport (command-address
 	  phase and read engine), enabled when a HyperFlash or HyperRAM device is
 	  present.
+
+config FLASH_IFX_SMIF_HYPERFLASH
+	bool "Infineon SMIF HyperFlash device"
+	default y
+	depends on FLASH_IFX_SMIF
+	depends on DT_HAS_INFINEON_SMIF_HYPERFLASH_ENABLED
+	select FLASH_HAS_DRIVER_ENABLED
+	select FLASH_HAS_PAGE_LAYOUT
+	select FLASH_HAS_EXPLICIT_ERASE
+	help
+	  Enable the Infineon SMIF HyperBus NOR flash (HyperFlash) device driver,
+	  using the unlock-sequence program and erase command protocol.
