@@ -1,0 +1,190 @@
+# Copyright (c) 2026 Linumiz
+#
+# SPDX-License-Identifier: Apache-2.0
+
+description: Infineon SMIF NOR flash device
+
+compatible: "infineon,smif-nor-flash"
+
+include: [infineon-smif-device.yaml]
+
+properties:
+  read-opcode:
+    type: int
+    default: 0x03
+
+  read-address-width:
+    type: string
+    default: "single"
+    enum:
+      - "single"
+      - "dual"
+      - "quad"
+      - "octal"
+    description: Data lines used for the read address phase (hardware-encoding order).
+
+  read-data-width:
+    type: string
+    default: "single"
+    enum:
+      - "single"
+      - "dual"
+      - "quad"
+      - "octal"
+    description: Data lines used for the read data phase (hardware-encoding order).
+
+  read-mode-byte:
+    type: int
+    description: |
+      Optional mode/continuation byte sent after the read address (as in 1-4-4
+      reads). Omit for reads that have no mode phase.
+
+  read-mode-width:
+    type: string
+    default: "single"
+    enum:
+      - "single"
+      - "dual"
+      - "quad"
+      - "octal"
+    description: Data lines used for the read mode phase, when read-mode-byte is present.
+
+  read-dummy-cycles:
+    type: int
+    default: 0
+    description: Dummy cycles between the read address/mode phase and data.
+
+  erase-opcode:
+    type: int
+    default: 0x20
+    description: |
+      Sector-erase opcode. Must erase exactly erase-block-size bytes (e.g. 0x20
+      for a 4K sector, 0xDC for a 4-byte-address 256K sector).
+
+  write-enable-opcode:
+    type: int
+    default: 0x06
+
+  page-program-opcode:
+    type: int
+    default: 0x02
+
+  write-address-width:
+    type: string
+    default: "single"
+    enum:
+      - "single"
+      - "dual"
+      - "quad"
+      - "octal"
+    description: |
+      Data lines used for the program address phase, in hardware-encoding
+      order (command WIDTH field). Single for 1-1-1 / 1-1-4 programs, quad for
+      1-4-4.
+
+  write-data-width:
+    type: string
+    default: "single"
+    enum:
+      - "single"
+      - "dual"
+      - "quad"
+      - "octal"
+    description: |
+      Data lines used for the program data phase, in hardware-encoding order.
+      Quad for 1-1-4 / 1-4-4 quad-input programs. The opcode phase is always
+      single (standard SPI; QPI is out of scope).
+
+  status-read-opcode:
+    type: int
+    default: 0x05
+
+  status-dummy-cycles:
+    type: int
+    default: 0
+    description: |
+      Dummy cycles between the status-register address/opcode phase and the
+      status data. Zero for classic SPI. In OPI mode the status read is a
+      2-byte command with a 4-byte address and this many dummy cycles.
+
+  octal-enable-opcode:
+    type: int
+    default: 0x71
+    description: |
+      Opcode (Write Any Register) used to switch an xSPI NOR into octal DDR
+      (OPI) mode on SMIF v4, by writing octal-enable-value to the configuration
+      register at octal-enable-address in single-SPI mode at init.
+
+  octal-enable-address:
+    type: int
+    default: 0x00800006
+    description: Configuration-register address written by octal-enable-opcode.
+
+  octal-enable-value:
+    type: int
+    default: 0x43
+    description: |
+      Value written to octal-enable-address that selects octal DDR (OPI)
+      operation. Device specific.
+
+  ddr-swap-bytes:
+    type: boolean
+    description: |
+      Swap the byte order within each DDR capture word
+      (DEVICE.RX_CAPTURE_CONFIG.DDR_SWAP_BYTES) on SMIF v4. Required for octal
+      xSPI NOR; not set for HyperBus devices.
+
+  status-busy-mask:
+    type: int
+    default: 0x01
+
+  status-error-mask:
+    type: int
+    default: 0x00
+    description: |
+      Bit mask of the status register bits that flag a program or erase
+      failure (e.g. P_ERR | E_ERR). When non-zero, the driver fails the
+      operation with -EIO if any of these bits is set and issues the
+      clear-status-opcode command to clear the latched error. Zero (the
+      default) disables error detection.
+
+  clear-status-opcode:
+    type: int
+    default: 0x00
+    description: |
+      Opcode that clears the latched program/erase error flags in the
+      status register (CLSR). Issued on error detection and at init to
+      recover a device left in a latched-error state. Zero disables it.
+
+  quad-enable-read-opcode:
+    type: int
+    default: 0x05
+    description: Opcode to read the status register that holds the Quad Enable bit.
+
+  quad-enable-write-opcode:
+    type: int
+    default: 0x01
+    description: Opcode to write the status register that holds the Quad Enable bit.
+
+  quad-enable-bit:
+    type: int
+    default: 0x40
+    description: |
+      Mask of the Quad Enable bit within the status register (e.g. 0x40 = SR1
+      bit 6, 0x02 = SR2 bit 1). Set once at device init, and only when an
+      operation is configured to use quad width.
+
+  quad-enable-write-size:
+    type: int
+    default: 1
+    enum:
+      - 1
+      - 2
+    description: |
+      Number of status-register bytes the quad-enable write command takes.
+      1 = the QE register is written alone. 2 = Status Register 1 (read via
+      status-read-opcode) is prepended, so SR1+SR2 are written together (the
+      common case when QE is in SR2 and the write opcode is 0x01).
+
+  jedec-id:
+    type: uint8-array
