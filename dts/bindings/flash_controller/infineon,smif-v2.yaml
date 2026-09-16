@@ -1,0 +1,57 @@
+# Copyright (c) 2026 Linumiz
+#
+# SPDX-License-Identifier: Apache-2.0
+
+description: Infineon SMIF (Serial Memory Interface) controller, MXSMIF v2
+
+compatible: "infineon,smif-v2"
+
+include: [base.yaml, pinctrl-device.yaml]
+
+properties:
+  reg:
+    required: true
+
+  clocks:
+    type: phandle-array
+
+  rx-clock-select:
+    type: string
+    default: "inverted-feedback"
+    enum:
+      - "output"
+      - "inverted-output"
+      - "feedback"
+      - "inverted-feedback"
+      - "internal"
+      - "inverted-internal"
+      - "inverted-sphb-rwds"
+      - "sphb-rwds"
+    description: |
+      Clock source used to capture read data, listed in hardware-encoding
+      order (CTL.CLOCK_IF_RX_SEL). "inverted-feedback" is typical for NOR and
+      HyperFlash at higher interface frequencies.
+
+  deselect-delay:
+    type: int
+    default: 7
+    enum:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+    description: |
+      Minimum chip-deselect duration between transfers (CTL.DESELECT_DELAY),
+      expressed as interface-clock cycles minus one (0..7 -> 1..8 cycles).
+
+  "#address-cells":
+    required: true
+    const: 1
+
+  "#size-cells":
+    required: true
+    const: 0
