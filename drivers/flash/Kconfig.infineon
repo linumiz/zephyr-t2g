@@ -111,3 +111,14 @@ config FLASH_IFX_SMIF_NOR
 	help
 	  Enable the Infineon SMIF serial NOR flash device driver, covering
 	  single, dual, quad and octal DDR (OPI) NOR devices.
+
+config FLASH_IFX_SMIF_HYPERBUS
+	bool
+	default y
+	depends on FLASH_IFX_SMIF
+	depends on DT_HAS_INFINEON_SMIF_HYPERFLASH_ENABLED || \
+		   DT_HAS_INFINEON_SMIF_HYPERRAM_ENABLED
+	help
+	  Internal: the shared Infineon SMIF HyperBus transport (command-address
+	  phase and read engine), enabled when a HyperFlash or HyperRAM device is
+	  present.
