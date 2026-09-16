@@ -134,3 +134,13 @@ config FLASH_IFX_SMIF_HYPERFLASH
 	help
 	  Enable the Infineon SMIF HyperBus NOR flash (HyperFlash) device driver,
 	  using the unlock-sequence program and erase command protocol.
+
+config FLASH_IFX_SMIF_HYPERRAM
+	bool "Infineon SMIF HyperRAM device"
+	default y
+	depends on FLASH_IFX_SMIF
+	depends on DT_HAS_INFINEON_SMIF_HYPERRAM_ENABLED
+	select FLASH_HAS_DRIVER_ENABLED
+	help
+	  Enable the Infineon SMIF HyperBus RAM (HyperRAM) device driver. The
+	  device is read/write only; erase is not supported and returns -ENOTSUP.
