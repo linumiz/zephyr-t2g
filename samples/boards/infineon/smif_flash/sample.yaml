@@ -1,0 +1,15 @@
+sample:
+  name: Infineon SMIF NOR flash
+tests:
+  sample.boards.infineon.smif_flash:
+    platform_allow:
+      - kit_t2g_b_h_lite/cyt4bf8cds/m7_0
+      - kit_t2g_b_h_evk/cyt4bfbche/m7_0
+      - kit_t2g_c2d6m_lite/cyt4dnjbzs/m7_0
+      - cytvii_b_h_8m_320_cpu/cyt4bfcche/m7_0
+    tags: flash
+    harness: console
+    harness_config:
+      type: one_line
+      regex:
+        - "PASS: flash0 verified"

@@ -1,0 +1,13 @@
+sample:
+  name: Infineon SMIF HyperRAM
+tests:
+  sample.boards.infineon.smif_hyperram:
+    platform_allow:
+      - cytvii_b_h_8m_320_cpu/cyt4bfcche/m7_0
+      - kit_t2g_c2d6m_lite/cyt4dnjbzs/m7_0
+    tags: flash
+    harness: console
+    harness_config:
+      type: one_line
+      regex:
+        - "PASS: HyperRAM write/read verified; erase not supported"

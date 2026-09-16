@@ -1,0 +1,14 @@
+/*
+ * Copyright (c) 2026 Linumiz
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+&smif0 {
+	status = "okay";
+	rx-clock-select = "inverted-sphb-rwds";
+};
+
+&hyperflash {
+	status = "okay";
+};

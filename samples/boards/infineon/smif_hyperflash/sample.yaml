@@ -1,0 +1,12 @@
+sample:
+  name: Infineon SMIF HyperFlash
+tests:
+  sample.boards.infineon.smif_hyperflash:
+    platform_allow:
+      - cytvii_b_h_8m_320_cpu/cyt4bfcche/m7_0
+    tags: flash
+    harness: console
+    harness_config:
+      type: one_line
+      regex:
+        - "PASS: HyperFlash erase/write/read verified"
