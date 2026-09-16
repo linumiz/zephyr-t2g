@@ -335,3 +335,38 @@ can0: &can0_1 {
 &peri0_group1_16bit_2 {
 	status = "okay";
 };
+
+&smif0 {
+	status = "disabled";
+	pinctrl-0 = <&p6_3_smif0_clk &p6_5_smif0_sel0
+		     &p7_1_smif0_data0 &p7_2_smif0_data1
+		     &p7_3_smif0_data2 &p7_4_smif0_data3>;
+	pinctrl-names = "default";
+	rx-clock-select = "inverted-feedback";
+	deselect-delay = <7>;
+
+	flash0: nor@0 {
+		compatible = "infineon,smif-nor-flash";
+		reg = <0>;
+		status = "disabled";
+		size = <DT_SIZE_M(64)>;
+		write-block-size = <256>;
+		erase-block-size = <DT_SIZE_K(256)>;
+		address-bytes = <4>;
+		data-select = <0>;
+		page-program-opcode = <0x12>;
+		erase-opcode = <0xDC>;
+		status-error-mask = <0x60>;
+		clear-status-opcode = <0x30>;
+		read-opcode = <0xEC>;
+		read-address-width = "quad";
+		read-mode-byte = <0x01>;
+		read-mode-width = "quad";
+		read-data-width = "quad";
+		read-dummy-cycles = <8>;
+		quad-enable-read-opcode = <0x35>;
+		quad-enable-write-opcode = <0x01>;
+		quad-enable-bit = <0x02>;
+		quad-enable-write-size = <2>;
+	};
+};

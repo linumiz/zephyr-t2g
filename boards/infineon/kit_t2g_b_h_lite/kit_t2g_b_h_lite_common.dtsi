@@ -336,3 +336,66 @@ can0: &can0_2 {
 &peri0_group1_16bit_1 {
 	status = "okay";
 };
+
+&smif0 {
+	status = "disabled";
+
+	pinctrl-0 = <&p6_3_smif0_clk &p6_4_smif0_rwds &p6_5_smif0_sel0
+		     &p7_0_smif0_sel1 &p7_1_smif0_data0 &p7_2_smif0_data1
+		     &p7_3_smif0_data2 &p7_4_smif0_data3 &p7_5_smif0_data4
+		     &p8_0_smif0_data5 &p8_1_smif0_data6 &p8_2_smif0_data7>;
+	pinctrl-names = "default";
+
+	rx-clock-select = "inverted-feedback";
+	deselect-delay = <7>;
+
+	flash0: nor@0 {
+		compatible = "infineon,smif-nor-flash";
+		reg = <0>;
+		status = "disabled";
+		size = <DT_SIZE_M(64)>;
+		write-block-size = <256>;
+		erase-block-size = <DT_SIZE_K(256)>;
+		address-bytes = <4>;
+		data-select = <0>;
+		page-program-opcode = <0x12>;
+		erase-opcode = <0xDC>;
+		status-error-mask = <0x60>;
+		clear-status-opcode = <0x30>;
+		read-opcode = <0xEC>;
+		read-address-width = "quad";
+		read-mode-byte = <0x01>;
+		read-mode-width = "quad";
+		read-data-width = "quad";
+		read-dummy-cycles = <8>;
+		quad-enable-read-opcode = <0x35>;
+		quad-enable-write-opcode = <0x01>;
+		quad-enable-bit = <0x02>;
+		quad-enable-write-size = <2>;
+	};
+
+	flash1: nor@1 {
+		compatible = "infineon,smif-nor-flash";
+		reg = <1>;
+		status = "disabled";
+		size = <DT_SIZE_M(64)>;
+		write-block-size = <256>;
+		erase-block-size = <DT_SIZE_K(256)>;
+		address-bytes = <4>;
+		data-select = <2>;
+		page-program-opcode = <0x12>;
+		erase-opcode = <0xDC>;
+		status-error-mask = <0x60>;
+		clear-status-opcode = <0x30>;
+		read-opcode = <0xEC>;
+		read-address-width = "quad";
+		read-mode-byte = <0x01>;
+		read-mode-width = "quad";
+		read-data-width = "quad";
+		read-dummy-cycles = <8>;
+		quad-enable-read-opcode = <0x35>;
+		quad-enable-write-opcode = <0x01>;
+		quad-enable-bit = <0x02>;
+		quad-enable-write-size = <2>;
+	};
+};

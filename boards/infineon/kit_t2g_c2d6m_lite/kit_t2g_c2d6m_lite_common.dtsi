@@ -349,3 +349,65 @@ i2c11: &scb11 {
 &peri0_group0_16bit_0 {
 	status = "okay";
 };
+
+&smif0 {
+	pinctrl-0 = <&p24_1_smif0_clk &p23_4_smif0_rwds &p25_2_smif0_select0
+		     &p25_0_smif0_data0 &p25_3_smif0_data1 &p23_1_smif0_data2
+		     &p23_2_smif0_data3 &p23_0_smif0_data4 &p23_3_smif0_data5
+		     &p25_1_smif0_data6 &p25_4_smif0_data7>;
+	pinctrl-names = "default";
+	mdl-tap = <3>;
+	dll-speed-mode = <2>;
+
+	flash0: flash0@0 {
+		compatible = "infineon,smif-nor-flash";
+		reg = <0>;
+		size = <DT_SIZE_M(64)>;
+		write-block-size = <256>;
+		erase-block-size = <DT_SIZE_K(256)>;
+		data-select = <0>;
+		address-bytes = <4>;
+		read-opcode = <0xEE>;
+		read-address-width = "octal";
+		read-data-width = "octal";
+		read-dummy-cycles = <20>;
+		write-enable-opcode = <0x06>;
+		page-program-opcode = <0x12>;
+		write-address-width = "octal";
+		write-data-width = "octal";
+		erase-opcode = <0xDC>;
+		status-read-opcode = <0x05>;
+		status-dummy-cycles = <3>;
+		status-busy-mask = <0x01>;
+		status-error-mask = <0x60>;
+		clear-status-opcode = <0x82>;
+		octal-enable-opcode = <0x71>;
+		octal-enable-address = <0x00800006>;
+		octal-enable-value = <0x43>;
+		sdl-tap = <7>;
+		ddr-swap-bytes;
+		status = "disabled";
+	};
+};
+
+&smif1 {
+	pinctrl-0 = <&p27_1_smif1_clk &p27_0_smif1_clk_inv &p26_4_smif1_rwds
+		     &p28_5_smif1_select1 &p28_0_smif1_data0 &p28_3_smif1_data1
+		     &p26_1_smif1_data2 &p26_2_smif1_data3 &p26_0_smif1_data4
+		     &p26_3_smif1_data5 &p28_1_smif1_data6 &p28_4_smif1_data7>;
+	pinctrl-names = "default";
+	mdl-tap = <7>;
+	dll-speed-mode = <2>;
+
+	hyperram: hyperram@1 {
+		compatible = "infineon,smif-hyperram";
+		reg = <1>;
+		size = <DT_SIZE_M(8)>;
+		write-block-size = <2>;
+		erase-block-size = <0>;
+		data-select = <0>;
+		read-latency = <14>;
+		sdl-tap = <7>;
+		status = "disabled";
+	};
+};
