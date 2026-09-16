@@ -1,0 +1,17 @@
+# Copyright (c) 2026 Linumiz
+#
+# SPDX-License-Identifier: Apache-2.0
+
+description: Infineon SMIF HyperRAM device
+
+compatible: "infineon,smif-hyperram"
+
+include: [infineon-smif-device.yaml]
+
+properties:
+  read-latency:
+    type: int
+    default: 12
+    description: |
+      HyperBus fixed latency count (LC) in clocks used for both read and
+      write accesses, matching the device configuration register.
