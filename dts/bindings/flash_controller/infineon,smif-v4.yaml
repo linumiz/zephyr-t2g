@@ -1,0 +1,59 @@
+# Copyright (c) 2026 Linumiz
+#
+# SPDX-License-Identifier: Apache-2.0
+
+description: Infineon SMIF (Serial Memory Interface) controller, MXSMIF v4
+
+compatible: "infineon,smif-v4"
+
+include: [base.yaml, pinctrl-device.yaml]
+
+properties:
+  reg:
+    required: true
+
+  clocks:
+    type: phandle-array
+
+  dll-speed-mode:
+    type: int
+    default: 2
+    enum:
+      - 0
+      - 1
+      - 2
+      - 3
+    description: |
+      DLL speed band (CTL2.DLL_SPEED_MODE) selecting the interface-clock
+      frequency range the master delay line is tuned for.
+
+  mdl-tap:
+    type: int
+    default: 3
+    description: |
+      Master delay line tap selection (CTL2.MDL_TAP_SEL), positioning the
+      launch edge of the output clock relative to the transmitted data.
+
+  deselect-delay:
+    type: int
+    default: 7
+    enum:
+      - 0
+      - 1
+      - 2
+      - 3
+      - 4
+      - 5
+      - 6
+      - 7
+    description: |
+      Minimum chip-deselect duration between transfers (CTL.DESELECT_DELAY),
+      expressed as interface-clock cycles minus one (0..7 -> 1..8 cycles).
+
+  "#address-cells":
+    required: true
+    const: 1
+
+  "#size-cells":
+    required: true
+    const: 0
