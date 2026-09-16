@@ -89,3 +89,13 @@ config FLASH_MSPI_INFINEON_S28HX512T
 	select MPU_ALLOW_FLASH_WRITE if ARM_MPU
 
 endif # FLASH_MSPI_NOR
+
+config FLASH_IFX_SMIF
+	bool "Infineon SMIF serial memory controller"
+	default y
+	depends on DT_HAS_INFINEON_SMIF_V2_ENABLED || DT_HAS_INFINEON_SMIF_V4_ENABLED
+	select PINCTRL
+	help
+	  Enable the native Infineon SMIF (Serial Memory Interface) controller
+	  core: the register engine and per-core controller device shared by the
+	  NOR, HyperFlash and HyperRAM memory drivers.
