@@ -1,0 +1,17 @@
+# Copyright (c) 2026 Linumiz
+#
+# SPDX-License-Identifier: Apache-2.0
+
+description: Infineon SMIF HyperFlash device
+
+compatible: "infineon,smif-hyperflash"
+
+include: [infineon-smif-device.yaml]
+
+properties:
+  read-latency:
+    type: int
+    default: 16
+    description: |
+      HyperBus initial read latency count (LC) in clocks, matching the
+      device configuration register.
