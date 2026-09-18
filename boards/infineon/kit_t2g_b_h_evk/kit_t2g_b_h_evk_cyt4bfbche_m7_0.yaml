@@ -16,3 +16,4 @@ supported:
   - gpio
   - uart
 vendor: infineon
+sysbuild: true

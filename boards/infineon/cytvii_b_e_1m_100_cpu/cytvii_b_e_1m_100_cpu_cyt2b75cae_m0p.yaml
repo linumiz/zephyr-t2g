@@ -3,12 +3,12 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
-identifier: kit_t2g_b_e_lite
-name: T2G Body Entry Lite Kit
+identifier: cytvii_b_e_1m_100_cpu/cyt2b75cae/m0p
+name: T2G CYTVII-B-E-1M-100-CPU Evaluation Board (M0P)
 type: mcu
 arch: arm
 ram: 128
-flash: 4160
+flash: 1024
 toolchain:
   - zephyr
   - gnuarmemb
@@ -16,3 +16,4 @@ supported:
   - gpio
   - uart
 vendor: infineon
+sysbuild: true
