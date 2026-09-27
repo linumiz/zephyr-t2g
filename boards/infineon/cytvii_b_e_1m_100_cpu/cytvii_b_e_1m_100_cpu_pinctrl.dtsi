@@ -20,14 +20,14 @@
     input-enable;
 };
 
-&p18_0_scb1_spi_miso {
+&p18_0_scb1_spi_m_miso {
 	input-enable;
 };
 
-&p18_1_scb1_spi_mosi {
+&p18_1_scb1_spi_m_mosi {
 	drive-push-pull;
 };
 
-&p18_2_scb1_spi_scl {
+&p18_2_scb1_spi_m_clk {
 	drive-push-pull;
 };
