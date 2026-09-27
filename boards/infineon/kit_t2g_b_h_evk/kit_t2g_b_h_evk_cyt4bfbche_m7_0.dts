@@ -10,6 +10,7 @@
 #include <arm/infineon/cat1c/traveo2-8m/system_clocks.dtsi>
 #include <arm/infineon/cat1c/traveo2-8m/cyt4bf_m7.dtsi>
 #include "kit_t2g_b_h_evk_cyt4bfbche_m0p-pinctrl.dtsi"
+#include "kit_t2g_b_h_evk_cyt4bfbche_m7_0-pinctrl.dtsi"
 #include "kit_t2g_b_h_evk_common.dtsi"
 #include <dt-bindings/adc/adc.h>
 
