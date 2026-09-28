@@ -20,20 +20,6 @@
 			status = "disabled";
 		};
 
-		clk_ilo0: clk_ilo0 {
-			#clock-cells = <0>;
-			compatible = "fixed-clock";
-			clock-frequency = <32768>;
-			status = "okay";
-		};
-
-		clk_ilo1: clk_ilo1 {
-			#clock-cells = <0>;
-			compatible = "fixed-clock";
-			clock-frequency = <32768>;
-			status = "okay";
-		};
-
 		path-source {
 			#address-cells = <1>;
 			#size-cells = <0>;
@@ -65,6 +51,21 @@
 				#clock-cells = <0>;
 				compatible = "fixed-clock";
 				reg = <3>;
+				status = "disabled";
+			};
+
+			clk_ilo0: clk_ilo0@110 {
+				#clock-cells = <0>;
+				compatible = "fixed-clock";
+				reg = <0x110>;
+				clock-frequency = <32768>;
+				status = "disabled";
+			};
+
+			clk_ilo1: clk_ilo1 {
+				#clock-cells = <0>;
+				compatible = "fixed-clock";
+				clock-frequency = <32768>;
 				status = "disabled";
 			};
 		};
@@ -141,7 +142,8 @@
 				#clock-cells = <0>;
 				compatible = "fixed-clock";
 				reg = <5>;
-				clocks = <&clk_eco>;
+				clock-frequency = <32768>;
+				clocks = <&clk_ilo0>;
 				status = "disabled";
 			};
 		};
@@ -218,8 +220,8 @@
 				#clock-cells = <0>;
 				compatible = "infineon,cat1-hf-clock";
 				reg = <7>;
-				clocks = <&clk_ilo0>;
-				divider = <1>;
+				clocks = <&clk_direct0>;
+				divider = <0>;
 				status = "disabled";
 			};
 		};
