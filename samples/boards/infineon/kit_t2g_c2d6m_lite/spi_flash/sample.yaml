@@ -6,7 +6,7 @@ common:
     - flash
   depends_on: spi
 tests:
-  sample.drivers.spi.flash:
+  sample.boards.infineon.kit_t2g_c2d6m_lite.spi.flash:
     filter: dt_compat_enabled("jedec,spi-nor") or dt_compat_enabled("st,stm32-qspi-nor")
       or dt_compat_enabled("st,stm32-ospi-nor") or dt_compat_enabled("st,stm32-xspi-nor")
       or dt_compat_enabled("nordic,qspi-nor") or dt_compat_enabled("jedec,mspi-nor")
@@ -24,7 +24,7 @@ tests:
         - "Test 2: Flash write"
         - "Attempting to write 4 bytes"
         - "Data read matches data written. Good!!"
-  sample.drivers.spi.flash.nrf54lm20:
+  sample.boards.infineon.kit_t2g_c2d6m_lite.spi.flash.nrf54lm20:
     platform_allow:
       - nrf54lm20dk/nrf54lm20a/cpuapp
     integration_platforms:
