@@ -75,16 +75,396 @@
 				pinmux = <DT_CAT1_PINMUX(2, 1, HSIOM_SEL_ACT_9)>;
 			};
 
-			/omit-if-no-ref/ p13_0_scb3_spi_m_miso: p13_0_scb3_spi_m_miso {
-				pinmux = <DT_CAT1_PINMUX(13, 0, HSIOM_SEL_ACT_7)>;
+			/omit-if-no-ref/ p2_1_scb7_spi_m_mosi: p2_1_scb7_spi_m_mosi {
+				pinmux = <DT_CAT1_PINMUX(2, 1, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p6_1_scb4_spi_m_mosi: p6_1_scb4_spi_m_mosi {
+				pinmux = <DT_CAT1_PINMUX(6, 1, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p7_1_scb5_spi_m_mosi: p7_1_scb5_spi_m_mosi {
+				pinmux = <DT_CAT1_PINMUX(7, 1, HSIOM_SEL_ACT_7)>;
 			};
 
 			/omit-if-no-ref/ p13_1_scb3_spi_m_mosi: p13_1_scb3_spi_m_mosi {
 				pinmux = <DT_CAT1_PINMUX(13, 1, HSIOM_SEL_ACT_7)>;
 			};
 
+			/omit-if-no-ref/ p14_1_scb2_spi_m_mosi: p14_1_scb2_spi_m_mosi {
+				pinmux = <DT_CAT1_PINMUX(14, 1, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p18_1_scb1_spi_m_mosi: p18_1_scb1_spi_m_mosi {
+				pinmux = <DT_CAT1_PINMUX(18, 1, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p19_1_scb2_spi_m_mosi: p19_1_scb2_spi_m_mosi {
+				pinmux = <DT_CAT1_PINMUX(19, 1, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p22_1_scb6_spi_m_mosi: p22_1_scb6_spi_m_mosi {
+				pinmux = <DT_CAT1_PINMUX(22, 1, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p0_1_scb0_spi_m_mosi: p0_1_scb0_spi_m_mosi {
+				pinmux = <DT_CAT1_PINMUX(0, 1, HSIOM_SEL_DS_2)>;
+			};
+
+			/omit-if-no-ref/ p2_0_scb7_spi_m_miso: p2_0_scb7_spi_m_miso {
+				pinmux = <DT_CAT1_PINMUX(2, 0, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p6_0_scb4_spi_m_miso: p6_0_scb4_spi_m_miso {
+				pinmux = <DT_CAT1_PINMUX(6, 0, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p7_0_scb5_spi_m_miso: p7_0_scb5_spi_m_miso {
+				pinmux = <DT_CAT1_PINMUX(7, 0, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p13_0_scb3_spi_m_miso: p13_0_scb3_spi_m_miso {
+				pinmux = <DT_CAT1_PINMUX(13, 0, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p14_0_scb2_spi_m_miso: p14_0_scb2_spi_m_miso {
+				pinmux = <DT_CAT1_PINMUX(14, 0, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p18_0_scb1_spi_m_miso: p18_0_scb1_spi_m_miso {
+				pinmux = <DT_CAT1_PINMUX(18, 0, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p19_0_scb2_spi_m_miso: p19_0_scb2_spi_m_miso {
+				pinmux = <DT_CAT1_PINMUX(19, 0, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p22_0_scb6_spi_m_miso: p22_0_scb6_spi_m_miso {
+				pinmux = <DT_CAT1_PINMUX(22, 0, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p0_0_scb0_spi_m_miso: p0_0_scb0_spi_m_miso {
+				pinmux = <DT_CAT1_PINMUX(0, 0, HSIOM_SEL_DS_2)>;
+			};
+
+			/omit-if-no-ref/ p2_2_scb7_spi_m_clk: p2_2_scb7_spi_m_clk {
+				pinmux = <DT_CAT1_PINMUX(2, 2, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p6_2_scb4_spi_m_clk: p6_2_scb4_spi_m_clk {
+				pinmux = <DT_CAT1_PINMUX(6, 2, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p7_2_scb5_spi_m_clk: p7_2_scb5_spi_m_clk {
+				pinmux = <DT_CAT1_PINMUX(7, 2, HSIOM_SEL_ACT_7)>;
+			};
+
 			/omit-if-no-ref/ p13_2_scb3_spi_m_clk: p13_2_scb3_spi_m_clk {
 				pinmux = <DT_CAT1_PINMUX(13, 2, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p14_2_scb2_spi_m_clk: p14_2_scb2_spi_m_clk {
+				pinmux = <DT_CAT1_PINMUX(14, 2, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p18_2_scb1_spi_m_clk: p18_2_scb1_spi_m_clk {
+				pinmux = <DT_CAT1_PINMUX(18, 2, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p19_2_scb2_spi_m_clk: p19_2_scb2_spi_m_clk {
+				pinmux = <DT_CAT1_PINMUX(19, 2, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p22_2_scb6_spi_m_clk: p22_2_scb6_spi_m_clk {
+				pinmux = <DT_CAT1_PINMUX(22, 2, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p0_2_scb0_spi_m_clk: p0_2_scb0_spi_m_clk {
+				pinmux = <DT_CAT1_PINMUX(0, 2, HSIOM_SEL_DS_2)>;
+			};
+
+			/omit-if-no-ref/ p2_3_scb7_spi_m_select0: p2_3_scb7_spi_m_select0 {
+				pinmux = <DT_CAT1_PINMUX(2, 3, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p6_3_scb4_spi_m_select0: p6_3_scb4_spi_m_select0 {
+				pinmux = <DT_CAT1_PINMUX(6, 3, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p7_3_scb5_spi_m_select0: p7_3_scb5_spi_m_select0 {
+				pinmux = <DT_CAT1_PINMUX(7, 3, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p13_3_scb3_spi_m_select0: p13_3_scb3_spi_m_select0 {
+				pinmux = <DT_CAT1_PINMUX(13, 3, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p14_3_scb2_spi_m_select0: p14_3_scb2_spi_m_select0 {
+				pinmux = <DT_CAT1_PINMUX(14, 3, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p18_3_scb1_spi_m_select0: p18_3_scb1_spi_m_select0 {
+				pinmux = <DT_CAT1_PINMUX(18, 3, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p19_3_scb2_spi_m_select0: p19_3_scb2_spi_m_select0 {
+				pinmux = <DT_CAT1_PINMUX(19, 3, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p22_3_scb6_spi_m_select0: p22_3_scb6_spi_m_select0 {
+				pinmux = <DT_CAT1_PINMUX(22, 3, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p0_3_scb0_spi_m_select0: p0_3_scb0_spi_m_select0 {
+				pinmux = <DT_CAT1_PINMUX(0, 3, HSIOM_SEL_DS_2)>;
+			};
+
+			/omit-if-no-ref/ p6_4_scb4_spi_m_select1: p6_4_scb4_spi_m_select1 {
+				pinmux = <DT_CAT1_PINMUX(6, 4, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p7_4_scb5_spi_m_select1: p7_4_scb5_spi_m_select1 {
+				pinmux = <DT_CAT1_PINMUX(7, 4, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p13_4_scb3_spi_m_select1: p13_4_scb3_spi_m_select1 {
+				pinmux = <DT_CAT1_PINMUX(13, 4, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p18_4_scb1_spi_m_select1: p18_4_scb1_spi_m_select1 {
+				pinmux = <DT_CAT1_PINMUX(18, 4, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p2_0_scb0_spi_m_select1: p2_0_scb0_spi_m_select1 {
+				pinmux = <DT_CAT1_PINMUX(2, 0, HSIOM_SEL_DS_2)>;
+			};
+
+			/omit-if-no-ref/ p6_5_scb4_spi_m_select2: p6_5_scb4_spi_m_select2 {
+				pinmux = <DT_CAT1_PINMUX(6, 5, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p7_5_scb5_spi_m_select2: p7_5_scb5_spi_m_select2 {
+				pinmux = <DT_CAT1_PINMUX(7, 5, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p13_5_scb3_spi_m_select2: p13_5_scb3_spi_m_select2 {
+				pinmux = <DT_CAT1_PINMUX(13, 5, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p18_5_scb1_spi_m_select2: p18_5_scb1_spi_m_select2 {
+				pinmux = <DT_CAT1_PINMUX(18, 5, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p2_1_scb0_spi_m_select2: p2_1_scb0_spi_m_select2 {
+				pinmux = <DT_CAT1_PINMUX(2, 1, HSIOM_SEL_DS_2)>;
+			};
+
+			/omit-if-no-ref/ p13_6_scb3_spi_m_select3: p13_6_scb3_spi_m_select3 {
+				pinmux = <DT_CAT1_PINMUX(13, 6, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p18_6_scb1_spi_m_select3: p18_6_scb1_spi_m_select3 {
+				pinmux = <DT_CAT1_PINMUX(18, 6, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p2_2_scb0_spi_m_select3: p2_2_scb0_spi_m_select3 {
+				pinmux = <DT_CAT1_PINMUX(2, 2, HSIOM_SEL_DS_2)>;
+			};
+
+			/omit-if-no-ref/ p2_1_scb7_spi_s_mosi: p2_1_scb7_spi_s_mosi {
+				pinmux = <DT_CAT1_PINMUX(2, 1, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p6_1_scb4_spi_s_mosi: p6_1_scb4_spi_s_mosi {
+				pinmux = <DT_CAT1_PINMUX(6, 1, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p7_1_scb5_spi_s_mosi: p7_1_scb5_spi_s_mosi {
+				pinmux = <DT_CAT1_PINMUX(7, 1, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p13_1_scb3_spi_s_mosi: p13_1_scb3_spi_s_mosi {
+				pinmux = <DT_CAT1_PINMUX(13, 1, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p14_1_scb2_spi_s_mosi: p14_1_scb2_spi_s_mosi {
+				pinmux = <DT_CAT1_PINMUX(14, 1, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p18_1_scb1_spi_s_mosi: p18_1_scb1_spi_s_mosi {
+				pinmux = <DT_CAT1_PINMUX(18, 1, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p19_1_scb2_spi_s_mosi: p19_1_scb2_spi_s_mosi {
+				pinmux = <DT_CAT1_PINMUX(19, 1, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p22_1_scb6_spi_s_mosi: p22_1_scb6_spi_s_mosi {
+				pinmux = <DT_CAT1_PINMUX(22, 1, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p0_1_scb0_spi_s_mosi: p0_1_scb0_spi_s_mosi {
+				pinmux = <DT_CAT1_PINMUX(0, 1, HSIOM_SEL_DS_2)>;
+			};
+
+			/omit-if-no-ref/ p2_0_scb7_spi_s_miso: p2_0_scb7_spi_s_miso {
+				pinmux = <DT_CAT1_PINMUX(2, 0, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p6_0_scb4_spi_s_miso: p6_0_scb4_spi_s_miso {
+				pinmux = <DT_CAT1_PINMUX(6, 0, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p7_0_scb5_spi_s_miso: p7_0_scb5_spi_s_miso {
+				pinmux = <DT_CAT1_PINMUX(7, 0, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p13_0_scb3_spi_s_miso: p13_0_scb3_spi_s_miso {
+				pinmux = <DT_CAT1_PINMUX(13, 0, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p14_0_scb2_spi_s_miso: p14_0_scb2_spi_s_miso {
+				pinmux = <DT_CAT1_PINMUX(14, 0, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p18_0_scb1_spi_s_miso: p18_0_scb1_spi_s_miso {
+				pinmux = <DT_CAT1_PINMUX(18, 0, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p19_0_scb2_spi_s_miso: p19_0_scb2_spi_s_miso {
+				pinmux = <DT_CAT1_PINMUX(19, 0, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p22_0_scb6_spi_s_miso: p22_0_scb6_spi_s_miso {
+				pinmux = <DT_CAT1_PINMUX(22, 0, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p0_0_scb0_spi_s_miso: p0_0_scb0_spi_s_miso {
+				pinmux = <DT_CAT1_PINMUX(0, 0, HSIOM_SEL_DS_2)>;
+			};
+
+			/omit-if-no-ref/ p2_2_scb7_spi_s_clk: p2_2_scb7_spi_s_clk {
+				pinmux = <DT_CAT1_PINMUX(2, 2, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p6_2_scb4_spi_s_clk: p6_2_scb4_spi_s_clk {
+				pinmux = <DT_CAT1_PINMUX(6, 2, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p7_2_scb5_spi_s_clk: p7_2_scb5_spi_s_clk {
+				pinmux = <DT_CAT1_PINMUX(7, 2, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p13_2_scb3_spi_s_clk: p13_2_scb3_spi_s_clk {
+				pinmux = <DT_CAT1_PINMUX(13, 2, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p14_2_scb2_spi_s_clk: p14_2_scb2_spi_s_clk {
+				pinmux = <DT_CAT1_PINMUX(14, 2, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p18_2_scb1_spi_s_clk: p18_2_scb1_spi_s_clk {
+				pinmux = <DT_CAT1_PINMUX(18, 2, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p19_2_scb2_spi_s_clk: p19_2_scb2_spi_s_clk {
+				pinmux = <DT_CAT1_PINMUX(19, 2, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p22_2_scb6_spi_s_clk: p22_2_scb6_spi_s_clk {
+				pinmux = <DT_CAT1_PINMUX(22, 2, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p0_2_scb0_spi_s_clk: p0_2_scb0_spi_s_clk {
+				pinmux = <DT_CAT1_PINMUX(0, 2, HSIOM_SEL_DS_2)>;
+			};
+
+			/omit-if-no-ref/ p2_3_scb7_spi_s_select0: p2_3_scb7_spi_s_select0 {
+				pinmux = <DT_CAT1_PINMUX(2, 3, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p6_3_scb4_spi_s_select0: p6_3_scb4_spi_s_select0 {
+				pinmux = <DT_CAT1_PINMUX(6, 3, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p7_3_scb5_spi_s_select0: p7_3_scb5_spi_s_select0 {
+				pinmux = <DT_CAT1_PINMUX(7, 3, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p13_3_scb3_spi_s_select0: p13_3_scb3_spi_s_select0 {
+				pinmux = <DT_CAT1_PINMUX(13, 3, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p14_3_scb2_spi_s_select0: p14_3_scb2_spi_s_select0 {
+				pinmux = <DT_CAT1_PINMUX(14, 3, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p18_3_scb1_spi_s_select0: p18_3_scb1_spi_s_select0 {
+				pinmux = <DT_CAT1_PINMUX(18, 3, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p19_3_scb2_spi_s_select0: p19_3_scb2_spi_s_select0 {
+				pinmux = <DT_CAT1_PINMUX(19, 3, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p22_3_scb6_spi_s_select0: p22_3_scb6_spi_s_select0 {
+				pinmux = <DT_CAT1_PINMUX(22, 3, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p0_3_scb0_spi_s_select0: p0_3_scb0_spi_s_select0 {
+				pinmux = <DT_CAT1_PINMUX(0, 3, HSIOM_SEL_DS_2)>;
+			};
+
+			/omit-if-no-ref/ p6_4_scb4_spi_s_select1: p6_4_scb4_spi_s_select1 {
+				pinmux = <DT_CAT1_PINMUX(6, 4, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p7_4_scb5_spi_s_select1: p7_4_scb5_spi_s_select1 {
+				pinmux = <DT_CAT1_PINMUX(7, 4, HSIOM_SEL_ACT_7)>;
+			};
+			/omit-if-no-ref/ p13_4_scb3_spi_s_select1: p13_4_scb3_spi_s_select1 {
+				pinmux = <DT_CAT1_PINMUX(13, 4, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p18_4_scb1_spi_s_select1: p18_4_scb1_spi_s_select1 {
+				pinmux = <DT_CAT1_PINMUX(18, 4, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p2_0_scb0_spi_s_select1: p2_0_scb0_spi_s_select1 {
+				pinmux = <DT_CAT1_PINMUX(2, 0, HSIOM_SEL_DS_2)>;
+			};
+
+
+			/omit-if-no-ref/ p6_5_scb4_spi_s_select2: p6_5_scb4_spi_s_select2 {
+				pinmux = <DT_CAT1_PINMUX(6, 5, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p7_5_scb5_spi_s_select2: p7_5_scb5_spi_s_select2 {
+				pinmux = <DT_CAT1_PINMUX(7, 5, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p13_5_scb3_spi_s_select2: p13_5_scb3_spi_s_select2 {
+				pinmux = <DT_CAT1_PINMUX(13, 5, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p18_5_scb1_spi_s_select2: p18_5_scb1_spi_s_select2 {
+				pinmux = <DT_CAT1_PINMUX(18, 5, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p2_1_scb0_spi_s_select2: p2_1_scb0_spi_s_select2 {
+				pinmux = <DT_CAT1_PINMUX(2, 1, HSIOM_SEL_DS_2)>;
+			};
+
+			/omit-if-no-ref/ p13_6_scb3_spi_s_select3: p13_6_scb3_spi_s_select3 {
+				pinmux = <DT_CAT1_PINMUX(13, 6, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p18_6_scb1_spi_s_select3: p18_6_scb1_spi_s_select3 {
+				pinmux = <DT_CAT1_PINMUX(18, 6, HSIOM_SEL_ACT_7)>;
+			};
+
+			/omit-if-no-ref/ p2_2_scb0_spi_s_select3: p2_2_scb0_spi_s_select3 {
+				pinmux = <DT_CAT1_PINMUX(2, 2, HSIOM_SEL_DS_2)>;
 			};
 
 			/omit-if-no-ref/ p6_1_scb4_i2c_sda: p6_1_scb4_i2c_sda {

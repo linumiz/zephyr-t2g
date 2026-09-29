@@ -136,7 +136,7 @@ spi0: &scb0 {
 	#size-cells = <0>;
 	compatible = "infineon,cat1-spi-pdl";
 
-	pinctrl-0 = <&p11_3_scb0_spi_mosi &p11_0_scb0_spi_miso &p11_2_scb0_spi_clk>;
+	pinctrl-0 = <&p11_3_scb0_spi_m_mosi &p11_0_scb0_spi_m_miso &p11_2_scb0_spi_m_clk>;
 	pinctrl-names = "default";
 	cs-gpios = <&gpio_prt11 1 GPIO_ACTIVE_LOW>;
 

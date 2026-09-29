@@ -224,7 +224,7 @@ spi1: &scb1 {
 		#size-cells = <0>;
 
 		 /* SPI pins */
-		pinctrl-0 = <&p18_0_scb1_spi_miso &p18_1_scb1_spi_mosi &p18_2_scb1_spi_scl>;
+		pinctrl-0 = <&p18_0_scb1_spi_m_miso &p18_1_scb1_spi_m_mosi &p18_2_scb1_spi_m_clk>;
 		pinctrl-names = "default";
 		cs-gpios = <&gpio_prt18 3 GPIO_ACTIVE_LOW>;
 
