@@ -20,6 +20,14 @@ if (CONFIG_SOC_FAMILY_INFINEON_CAT1 OR CONFIG_SOC_FAMILY_PSOC6_LEGACY)
   ## Add mtb-pdl-cat1 sources for CAT1 devices
   add_subdirectory(mtb-pdl-cat1)
   if(CONFIG_SOC_FAMILY_INFINEON_CAT1C OR CONFIG_SOC_SERIES_TVII_B_E)
+    # PDL defines Cy_SysInt_* / Cy_Srom_SetResponseHandler; SoC layer overrides
+    # them via objcopy -W, which cannot touch LTO IR - build these two -fno-lto.
+    set(pdl_src_dir ${ZEPHYR_HAL_INFINEON_MODULE_DIR}/mtb-pdl-cat1/drivers/source)
+    set_source_files_properties(
+        ${pdl_src_dir}/cy_sysint.c
+        ${pdl_src_dir}/cy_flash_srom.c
+        TARGET_DIRECTORY modules_hal_infineon
+        PROPERTIES COMPILE_OPTIONS "-fno-lto")
     add_custom_command(TARGET modules_hal_infineon POST_BUILD
         COMMAND ${CMAKE_OBJCOPY}
           -W Cy_Srom_SetResponseHandler
