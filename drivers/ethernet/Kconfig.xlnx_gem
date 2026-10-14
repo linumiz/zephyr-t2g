@@ -26,3 +26,19 @@ config ETH_NIC_MODEL
 	  Value of the -nic parameter to be used when starting QEMU.
 	  This parameter specifies which type of Ethernet controller
 	  shall be simulated by QEMU.
+
+config ETH_XLNX_GEM_TSU
+	bool
+	help
+	  Enable the GEM IEEE 1588 Time Stamp Unit (TSU) counter. Selected by
+	  the options that need it.
+
+config ETH_XLNX_GEM_HW_TIMESTAMP
+	bool "Hardware timestamp every frame (extended buffer descriptors)"
+	depends on ETH_XLNX_GEM
+	select ETH_XLNX_GEM_TSU
+	select NET_PKT_TIMESTAMP
+	select NET_PKT_TIMESTAMP_THREAD
+	help
+	  Capture a TSU hardware timestamp for every transmitted and received
+	  frame.

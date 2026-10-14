@@ -25,7 +25,11 @@
 
 #define ETH_XLNX_GEM_PINCTRL_ENABLED DT_ANY_INST_HAS_PROP_STATUS_OKAY(pinctrl_0)
 
+#ifdef CONFIG_ETH_XLNX_GEM_HW_TIMESTAMP
+#define ETH_XLNX_BUFFER_ALIGNMENT			8
+#else
 #define ETH_XLNX_BUFFER_ALIGNMENT			4 /* RX/TX buffer alignment (in bytes) */
+#endif
 
 /* Buffer descriptor (BD) related defines */
 
@@ -37,9 +41,22 @@
  * [01]       Wrap bit, last BD in RX BD ring
  * [00]       BD used bit
  */
+#define ETH_XLNX_GEM_MAX_RX_FRAME_SIZE			1536
+
+#define ETH_XLNX_GEM_RX_BD_TS_VALID_BIT			BIT(2)
 #define ETH_XLNX_GEM_RX_BD_WRAP_BIT			0x00000002
 #define ETH_XLNX_GEM_RX_BD_USED_BIT			0x00000001
+#ifdef CONFIG_ETH_XLNX_GEM_HW_TIMESTAMP
+#define ETH_XLNX_GEM_RX_BD_BUFFER_ADDR_MASK		GENMASK(31, 3)
+#else
 #define ETH_XLNX_GEM_RX_BD_BUFFER_ADDR_MASK		0xFFFFFFFC
+#endif
+
+#define ETH_XLNX_GEM_BD_TS_NANOSEC_MASK			GENMASK(29, 0)
+#define ETH_XLNX_GEM_BD_TS1_SEC_LOW_SHIFT		30
+#define ETH_XLNX_GEM_BD_TS2_SEC_HIGH_MASK		GENMASK(9, 0)
+#define ETH_XLNX_GEM_BD_TS2_SEC_HIGH_SHIFT		2
+#define ETH_XLNX_GEM_BD_TS_SEC_MASK			GENMASK(11, 0)
 
 /*
  * Receive Buffer Descriptor control word:
@@ -103,6 +120,7 @@
 #define ETH_XLNX_GEM_TX_BD_LATE_COLLISION_BIT		0x04000000
 #define ETH_XLNX_GEM_TX_BD_CKSUM_OFFLOAD_ERROR_MASK	0x00000007
 #define ETH_XLNX_GEM_TX_BD_CKSUM_OFFLOAD_ERROR_SHIFT	20
+#define ETH_XLNX_GEM_TX_BD_TS_VALID_BIT			BIT(23)
 #define ETH_XLNX_GEM_TX_BD_NO_CRC_BIT			0x00010000
 #define ETH_XLNX_GEM_TX_BD_LAST_BIT			0x00008000
 #define ETH_XLNX_GEM_TX_BD_LEN_MASK			0x00003FFF
@@ -205,6 +223,8 @@
 #define ETH_XLNX_GEM_LADDR4L_OFFSET			0x000000A0
 #define ETH_XLNX_GEM_LADDR4H_OFFSET			0x000000A4
 #define ETH_XLNX_GEM_DESIGN_CFG5_OFFSET			0x00000290
+#define ETH_XLNX_GEM_TXBDCTRL_OFFSET			0x000004CC
+#define ETH_XLNX_GEM_RXBDCTRL_OFFSET			0x000004D0
 #ifdef CONFIG_SOC_XILINX_ZYNQMP
 #define ETH_XLNX_GEM_TX1QBASEL_OFFSET			0x00000440
 #define ETH_XLNX_GEM_TX1QBASEH_OFFSET			0x000004C8
@@ -225,6 +245,14 @@
 #define ETH_XLNX_GEM_CAT1C_CTL_RGMII_BIT		BIT(1)
 #define ETH_XLNX_GEM_CAT1C_CTL_RMII_BIT			(BIT(0) | BIT(1))
 #endif /* CONFIG_SOC_FAMILY_INFINEON_CAT1C */
+
+#define ETH_XLNX_GEM_TSU_TIMER_INCR_SUB_NSEC_OFFSET	0x000001BC
+#define ETH_XLNX_GEM_TSU_TIMER_MSB_SEC_OFFSET		0x000001C0
+#define ETH_XLNX_GEM_TSU_TIMER_SEC_OFFSET		0x000001D0
+#define ETH_XLNX_GEM_TSU_TIMER_NSEC_OFFSET		0x000001D4
+#define ETH_XLNX_GEM_TSU_TIMER_INCR_OFFSET		0x000001DC
+
+#define ETH_XLNX_GEM_TSU_TIMER_INCR_NS_MASK		GENMASK(7, 0)
 
 /*
  * Masks for clearing registers during initialization:
@@ -339,7 +367,10 @@
  * [06]       Descriptor access endianness configuration
  * [04 .. 00] AHB fixed burst length for DMA data operations
  */
+#define ETH_XLNX_GEM_DMACR_TX_BD_EXT_BIT		BIT(29)
+#define ETH_XLNX_GEM_DMACR_RX_BD_EXT_BIT		BIT(28)
 #define ETH_XLNX_GEM_DMACR_DISCNOAHB_BIT		0x01000000
+#define ETH_XLNX_GEM_BDCTRL_TSMODE_ALL			GENMASK(5, 4)
 #define ETH_XLNX_GEM_DMACR_RX_BUF_MASK			0x000000FF
 #define ETH_XLNX_GEM_DMACR_RX_BUF_SHIFT			16
 #define ETH_XLNX_GEM_DMACR_TCP_CHKSUM_BIT		0x00000800
@@ -431,6 +462,9 @@ static const struct eth_xlnx_gem_dev_cfg eth_xlnx_gem##port##_dev_cfg = {\
 	DEVICE_MMIO_NAMED_ROM_INIT_BY_NAME(mac, DT_DRV_INST(port)),\
 	DEVICE_MMIO_NAMED_ROM_INIT_BY_NAME(clkc, DT_DRV_INST(port)),\
 	.phy_dev			= DEVICE_DT_GET(DT_INST_PHANDLE(port, phy_handle)),\
+	IF_ENABLED(CONFIG_ETH_XLNX_GEM_TSU,\
+		(.tsu_clk_dev = DEVICE_DT_GET(DT_NODELABEL(clocks)),\
+		 .tsu_clk_id = DT_REG_ADDR(DT_INST_PHANDLE(port, clocks)),))\
 	.config_func			= eth_xlnx_gem##port##_irq_config,\
 	IF_ENABLED(DT_INST_NODE_HAS_PROP(port, pinctrl_0),\
 		(.pcfg = PINCTRL_DT_INST_DEV_CONFIG_GET(port),))\
@@ -607,11 +641,14 @@ enum eth_xlnx_ahb_burst_length {
  */
 struct eth_xlnx_gem_bd {
 	/* TODO for Cortex-A53: 64-bit addressing */
-	/* TODO: timestamping support */
 	/* Buffer physical address (absolute address) */
 	uint32_t		addr;
 	/* Buffer control word (different contents for RX and TX) */
 	uint32_t		ctrl;
+#ifdef CONFIG_ETH_XLNX_GEM_HW_TIMESTAMP
+	uint32_t		ts1;
+	uint32_t		ts2;
+#endif
 };
 
 /**
@@ -658,6 +695,10 @@ struct eth_xlnx_gem_dev_cfg {
 	DEVICE_MMIO_NAMED_ROM(clkc);
 
 	const struct device		*phy_dev;
+#ifdef CONFIG_ETH_XLNX_GEM_TSU
+	const struct device		*tsu_clk_dev;
+	uint8_t				tsu_clk_id;
+#endif
 	eth_xlnx_gem_config_irq_t	config_func;
 #if ETH_XLNX_GEM_PINCTRL_ENABLED
 	const struct pinctrl_dev_config	*pcfg;
@@ -731,6 +772,10 @@ struct eth_xlnx_gem_dev_data {
 
 #ifdef CONFIG_NET_STATISTICS_ETHERNET
 	struct net_stats_eth		stats;
+#endif
+
+#ifdef CONFIG_ETH_XLNX_GEM_TSU
+	uint64_t			tsu_incr_nominal;
 #endif
 
 	bool				started;

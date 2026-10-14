@@ -27,6 +27,10 @@
 #include <zephyr/net/net_if.h>
 #include <zephyr/net/ethernet.h>
 #include <ethernet/eth_stats.h>
+#ifdef CONFIG_ETH_XLNX_GEM_TSU
+#include <zephyr/drivers/clock_control.h>
+#include <zephyr/drivers/clock_control/clock_control_ifx.h>
+#endif
 
 #include "eth_xlnx_gem_priv.h"
 
@@ -81,6 +85,82 @@ static void eth_xlnx_gem_phy_cb(const struct device *phy,
 				struct phy_link_state *state,
 				void *eth_dev);
 
+#ifdef CONFIG_ETH_XLNX_GEM_TSU
+static void eth_xlnx_gem_tsu_set_incr(const struct device *dev, uint64_t incr_sub_ns)
+{
+	mm_reg_t mac = DEVICE_MMIO_NAMED_GET(dev, mac);
+	uint32_t incr_ns = (uint32_t)(incr_sub_ns >> 24);
+	uint32_t sub24 = (uint32_t)(incr_sub_ns & 0xFFFFFFU);
+	uint32_t sub_reg = ((sub24 >> 8) & 0xFFFFU) | ((sub24 & 0xFFU) << 24);
+
+	sys_write32(sub_reg, mac + ETH_XLNX_GEM_TSU_TIMER_INCR_SUB_NSEC_OFFSET);
+	sys_write32(incr_ns & ETH_XLNX_GEM_TSU_TIMER_INCR_NS_MASK,
+		    mac + ETH_XLNX_GEM_TSU_TIMER_INCR_OFFSET);
+}
+
+static void eth_xlnx_gem_tsu_init(const struct device *dev)
+{
+	mm_reg_t mac = DEVICE_MMIO_NAMED_GET(dev, mac);
+	struct eth_xlnx_gem_dev_data *dev_data = DEV_DATA(dev);
+	const struct eth_xlnx_gem_dev_cfg *dev_conf = DEV_CFG(dev);
+	struct ifx_clk tsu_clk = {
+		.clk = IFX_CLK_HF,
+		.clk_id = dev_conf->tsu_clk_id,
+	};
+	uint32_t tsu_rate = 0;
+	int ret;
+
+	ret = clock_control_get_rate(dev_conf->tsu_clk_dev,
+				     (clock_control_subsys_t)&tsu_clk, &tsu_rate);
+	if (ret != 0 || tsu_rate == 0) {
+		LOG_ERR("%s unable to get TSU clock rate (err %d); "
+			"TSU not started", dev->name, ret);
+		return;
+	}
+
+	dev_data->tsu_incr_nominal = ((uint64_t)NSEC_PER_SEC << 24) / tsu_rate;
+
+	sys_write32(0, mac + ETH_XLNX_GEM_TSU_TIMER_MSB_SEC_OFFSET);
+	sys_write32(0, mac + ETH_XLNX_GEM_TSU_TIMER_SEC_OFFSET);
+	sys_write32(0, mac + ETH_XLNX_GEM_TSU_TIMER_NSEC_OFFSET);
+
+	eth_xlnx_gem_tsu_set_incr(dev, dev_data->tsu_incr_nominal);
+
+	LOG_DBG("%s TSU started: incr 0x%llx (2^-24 ns), TSU clock %u Hz",
+		dev->name, dev_data->tsu_incr_nominal, tsu_rate);
+}
+#endif /* CONFIG_ETH_XLNX_GEM_TSU */
+
+#if defined(CONFIG_ETH_XLNX_GEM_HW_TIMESTAMP)
+static void eth_xlnx_gem_bd_timestamp(const struct device *dev,
+				      struct eth_xlnx_gem_bd *bd,
+				      struct net_pkt *pkt)
+{
+	mm_reg_t mac = DEVICE_MMIO_NAMED_GET(dev, mac);
+	struct net_ptp_time ts;
+	uint32_t ts1 = sys_read32(POINTER_TO_UINT(&bd->ts1));
+	uint32_t ts2 = sys_read32(POINTER_TO_UINT(&bd->ts2));
+	uint64_t sec_now;
+	uint32_t bd_sec;
+
+	ts.nanosecond = ts1 & ETH_XLNX_GEM_BD_TS_NANOSEC_MASK;
+	bd_sec = ((ts2 & ETH_XLNX_GEM_BD_TS2_SEC_HIGH_MASK) <<
+		  ETH_XLNX_GEM_BD_TS2_SEC_HIGH_SHIFT) |
+		 (ts1 >> ETH_XLNX_GEM_BD_TS1_SEC_LOW_SHIFT);
+
+	sec_now = ((uint64_t)(sys_read32(mac +
+		  ETH_XLNX_GEM_TSU_TIMER_MSB_SEC_OFFSET) & 0xFFFF) << 32) |
+		  sys_read32(mac + ETH_XLNX_GEM_TSU_TIMER_SEC_OFFSET);
+
+	ts.second = (sec_now & ~((uint64_t)ETH_XLNX_GEM_BD_TS_SEC_MASK)) | bd_sec;
+	if (bd_sec > (uint32_t)(sec_now & ETH_XLNX_GEM_BD_TS_SEC_MASK)) {
+		ts.second -= ((uint64_t)ETH_XLNX_GEM_BD_TS_SEC_MASK + 1);
+	}
+
+	net_pkt_set_timestamp(pkt, &ts);
+}
+#endif /* CONFIG_ETH_XLNX_GEM_HW_TIMESTAMP */
+
 static const struct ethernet_api eth_xlnx_gem_apis = {
 	.iface_api.init   = eth_xlnx_gem_iface_init,
 	.get_capabilities = eth_xlnx_gem_get_capabilities,
@@ -119,6 +199,15 @@ BUILD_ASSERT((DT_INST_PROP(port, tx_buffer_size) % CONFIG_DCACHE_LINE_SIZE) == 0
 DT_INST_FOREACH_STATUS_OKAY(ETH_XLNX_GEM_BUFFER_SIZE_CHECK)
 
 #endif /* CONFIG_DCACHE */
+
+#define ETH_XLNX_GEM_RX_RING_SIZE_CHECK(port) \
+BUILD_ASSERT((DT_INST_PROP(port, rx_buffer_size) *\
+	      DT_INST_PROP(port, rx_buffer_descriptors)) >=\
+	     (ETH_XLNX_GEM_MAX_RX_FRAME_SIZE + DT_INST_PROP(port, hw_rx_buffer_offset)),\
+	     "RX buffer descriptor ring cannot hold a maximum size frame for GEM "\
+	     "instance " #port);
+
+DT_INST_FOREACH_STATUS_OKAY(ETH_XLNX_GEM_RX_RING_SIZE_CHECK)
 
 /**
  * @brief GEM device initialization function
@@ -213,6 +302,17 @@ static int eth_xlnx_gem_dev_init(const struct device *dev)
 	sys_write32(BIT(0), DEVICE_MMIO_NAMED_GET(dev, mac) + ETH_XLNX_GEM_RECEIVE_Q1_PTR);
 	sys_write32(BIT(0), DEVICE_MMIO_NAMED_GET(dev, mac) + ETH_XLNX_GEM_RECEIVE_Q2_PTR);
 #endif /* CONFIG_SOC_FAMILY_INFINEON_CAT1C */
+
+#ifdef CONFIG_ETH_XLNX_GEM_TSU
+	eth_xlnx_gem_tsu_init(dev);
+#endif /* CONFIG_ETH_XLNX_GEM_TSU */
+
+	if (IS_ENABLED(CONFIG_ETH_XLNX_GEM_HW_TIMESTAMP)) {
+		sys_write32(ETH_XLNX_GEM_BDCTRL_TSMODE_ALL,
+			    DEVICE_MMIO_NAMED_GET(dev, mac) + ETH_XLNX_GEM_TXBDCTRL_OFFSET);
+		sys_write32(ETH_XLNX_GEM_BDCTRL_TSMODE_ALL,
+			    DEVICE_MMIO_NAMED_GET(dev, mac) + ETH_XLNX_GEM_RXBDCTRL_OFFSET);
+	}
 
 	return 0;
 }
@@ -512,6 +612,16 @@ static int eth_xlnx_gem_send(const struct device *dev, struct net_pkt *pkt)
 #endif
 		return -EIO;
 	}
+
+#if defined(CONFIG_ETH_XLNX_GEM_HW_TIMESTAMP)
+	if (net_pkt_is_tx_timestamping(pkt) &&
+	    (sys_read32(POINTER_TO_UINT(&dev_data->tx_bd_ring.first_bd[first_bd_idx].ctrl)) &
+	     ETH_XLNX_GEM_TX_BD_TS_VALID_BIT)) {
+		eth_xlnx_gem_bd_timestamp(dev,
+			&dev_data->tx_bd_ring.first_bd[first_bd_idx], pkt);
+		net_if_add_tx_timestamp(pkt);
+	}
+#endif
 
 	return 0;
 }
@@ -1204,6 +1314,11 @@ static void eth_xlnx_gem_set_initial_dmacr(const struct device *dev)
 	reg_val |= ((uint32_t)dev_conf->ahb_burst_length &
 		   ETH_XLNX_GEM_DMACR_AHB_BURST_LENGTH_MASK);
 
+	if (IS_ENABLED(CONFIG_ETH_XLNX_GEM_HW_TIMESTAMP)) {
+		reg_val |= ETH_XLNX_GEM_DMACR_TX_BD_EXT_BIT |
+			   ETH_XLNX_GEM_DMACR_RX_BD_EXT_BIT;
+	}
+
 	/* Write the assembled register contents */
 	sys_write32(reg_val, DEVICE_MMIO_NAMED_GET(dev, mac) + ETH_XLNX_GEM_DMACR_OFFSET);
 }
@@ -1487,7 +1602,16 @@ static void eth_xlnx_gem_handle_rx_pending(const struct device *dev)
 			reg_addr = POINTER_TO_UINT(
 				&dev_data->rx_bd_ring.first_bd[curr_bd_idx].addr);
 			reg_val	 = sys_read32(reg_addr);
-			reg_val &= ~ETH_XLNX_GEM_RX_BD_USED_BIT;
+#if defined(CONFIG_ETH_XLNX_GEM_HW_TIMESTAMP)
+			if ((pkt != NULL) && (curr_bd_idx == last_bd_idx) &&
+			    ((reg_val & ETH_XLNX_GEM_RX_BD_TS_VALID_BIT) != 0)) {
+				eth_xlnx_gem_bd_timestamp(dev,
+					&dev_data->rx_bd_ring.first_bd[curr_bd_idx], pkt);
+				net_pkt_set_rx_timestamping(pkt, true);
+			}
+#endif
+			reg_val &= (ETH_XLNX_GEM_RX_BD_BUFFER_ADDR_MASK |
+				    ETH_XLNX_GEM_RX_BD_WRAP_BIT);
 			sys_write32(reg_val, reg_addr);
 
 			curr_bd_idx = (curr_bd_idx + 1) % dev_conf->rx_bd_count;
@@ -1592,9 +1716,9 @@ static void eth_xlnx_gem_handle_tx_done(const struct device *dev)
 
 		/*
 		 * Reset control word of the current BD, clear everything but
-		 * the 'wrap' bit, then set the 'used' bit
+		 * the 'wrap' and 'timestamp valid' bits, then set the 'used' bit
 		 */
-		reg_val &= ETH_XLNX_GEM_TX_BD_WRAP_BIT;
+		reg_val &= (ETH_XLNX_GEM_TX_BD_WRAP_BIT | ETH_XLNX_GEM_TX_BD_TS_VALID_BIT);
 		reg_val |= ETH_XLNX_GEM_TX_BD_USED_BIT;
 		sys_write32(reg_val, reg_ctrl);
 
