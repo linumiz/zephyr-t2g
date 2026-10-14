@@ -3741,6 +3741,7 @@
 		reg-names = "mac", "clkc";
 		interrupt-parent = <&intmux_ch3>;
 		interrupts = <556 0>;
+		clocks = <&clk_hf5>;
 		amba-ahb-burst-length = <XLNX_GEM_AMBA_AHB_BURST_INCR4>;
 		hw-rx-buffer-size = <XLNX_GEM_HW_RX_BUFFER_SIZE_8KB>;
 		hw-rx-buffer-offset = <0>;
@@ -3767,6 +3768,7 @@
 		reg-names = "mac", "clkc";
 		interrupt-parent = <&intmux_ch3>;
 		interrupts = <559 0>;
+		clocks = <&clk_hf5>;
 		clock-frequency = <124999999>;
 		amba-ahb-burst-length = <XLNX_GEM_AMBA_AHB_BURST_INCR4>;
 		hw-rx-buffer-size = <XLNX_GEM_HW_RX_BUFFER_SIZE_8KB>;
