@@ -20,6 +20,7 @@
 #include <zephyr/device.h>
 #include <zephyr/devicetree.h>
 #include <zephyr/sys/__assert.h>
+#include <zephyr/sys/barrier.h>
 #include <zephyr/cache.h>
 
 #include <zephyr/net/phy.h>
@@ -1392,6 +1393,7 @@ static void eth_xlnx_gem_handle_rx_pending(const struct device *dev)
 			 */
 			break;
 		}
+		barrier_dmem_fence_full();
 		reg_val = sys_read32(reg_ctrl);
 		if ((reg_val & ETH_XLNX_GEM_RX_BD_START_OF_FRAME_BIT) == 0) {
 			/*
@@ -1417,8 +1419,18 @@ static void eth_xlnx_gem_handle_rx_pending(const struct device *dev)
 					 (reg_val & ETH_XLNX_GEM_RX_BD_FRAME_LENGTH_MASK);
 			if ((reg_val & ETH_XLNX_GEM_RX_BD_END_OF_FRAME_BIT) == 0) {
 				last_bd_idx = (last_bd_idx + 1) % dev_conf->rx_bd_count;
+				reg_addr = POINTER_TO_UINT(
+					&dev_data->rx_bd_ring.first_bd[last_bd_idx].addr);
+				if ((sys_read32(reg_addr) & ETH_XLNX_GEM_RX_BD_USED_BIT) == 0) {
+					break;
+				}
+				barrier_dmem_fence_full();
 			}
 		} while ((reg_val & ETH_XLNX_GEM_RX_BD_END_OF_FRAME_BIT) == 0);
+
+		if ((reg_val & ETH_XLNX_GEM_RX_BD_END_OF_FRAME_BIT) == 0) {
+			break;
+		}
 
 		/*
 		 * Store the position of the first BD behind the end of the
