@@ -33,6 +33,14 @@ config ETH_XLNX_GEM_TSU
 	  Enable the GEM IEEE 1588 Time Stamp Unit (TSU) counter. Selected by
 	  the options that need it.
 
+config ETH_XLNX_GEM_PTP
+	bool "PTP clock support"
+	depends on ETH_XLNX_GEM
+	select ETH_XLNX_GEM_TSU
+	select PTP_CLOCK
+	help
+	  Expose the GEM IEEE 1588 Time Stamp Unit (TSU) as a Zephyr PTP clock device.
+
 config ETH_XLNX_GEM_HW_TIMESTAMP
 	bool "Hardware timestamp every frame (extended buffer descriptors)"
 	depends on ETH_XLNX_GEM

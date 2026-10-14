@@ -31,6 +31,9 @@
 #include <zephyr/drivers/clock_control.h>
 #include <zephyr/drivers/clock_control/clock_control_ifx.h>
 #endif
+#ifdef CONFIG_ETH_XLNX_GEM_PTP
+#include <zephyr/drivers/ptp_clock.h>
+#endif
 
 #include "eth_xlnx_gem_priv.h"
 
@@ -131,6 +134,97 @@ static void eth_xlnx_gem_tsu_init(const struct device *dev)
 }
 #endif /* CONFIG_ETH_XLNX_GEM_TSU */
 
+#ifdef CONFIG_ETH_XLNX_GEM_PTP
+static int eth_xlnx_gem_ptp_clock_set(const struct device *dev,
+				      struct net_ptp_time *tm)
+{
+	mm_reg_t mac = DEVICE_MMIO_NAMED_GET(dev, mac);
+
+	sys_write32((uint32_t)(tm->_sec.high & 0xFFFF),
+		    mac + ETH_XLNX_GEM_TSU_TIMER_MSB_SEC_OFFSET);
+	sys_write32((uint32_t)(tm->_sec.low),
+		    mac + ETH_XLNX_GEM_TSU_TIMER_SEC_OFFSET);
+	sys_write32((uint32_t)(tm->nanosecond),
+		    mac + ETH_XLNX_GEM_TSU_TIMER_NSEC_OFFSET);
+
+	return 0;
+}
+
+static int eth_xlnx_gem_ptp_clock_get(const struct device *dev,
+				      struct net_ptp_time *tm)
+{
+	mm_reg_t mac = DEVICE_MMIO_NAMED_GET(dev, mac);
+	uint32_t sec_low, sec_high, nsec, nsec_check;
+
+	do {
+		nsec       = sys_read32(mac + ETH_XLNX_GEM_TSU_TIMER_NSEC_OFFSET);
+		sec_low    = sys_read32(mac + ETH_XLNX_GEM_TSU_TIMER_SEC_OFFSET);
+		sec_high   = sys_read32(mac + ETH_XLNX_GEM_TSU_TIMER_MSB_SEC_OFFSET);
+		nsec_check = sys_read32(mac + ETH_XLNX_GEM_TSU_TIMER_NSEC_OFFSET);
+	} while (nsec_check < nsec);
+
+	tm->second     = ((uint64_t)(sec_high & 0xFFFF) << 32) | sec_low;
+	tm->nanosecond = nsec;
+
+	return 0;
+}
+
+static int eth_xlnx_gem_ptp_clock_adjust(const struct device *dev, int increment)
+{
+	mm_reg_t mac = DEVICE_MMIO_NAMED_GET(dev, mac);
+
+	if ((increment <= -(int)NSEC_PER_SEC) || (increment >= (int)NSEC_PER_SEC)) {
+		return -EINVAL;
+	}
+
+	if (increment < 0) {
+		sys_write32(ETH_XLNX_GEM_TSU_TIMER_ADJUST_SUB_BIT |
+			    (uint32_t)(-increment),
+			    mac + ETH_XLNX_GEM_TSU_TIMER_ADJUST_OFFSET);
+	} else {
+		sys_write32((uint32_t)increment,
+			    mac + ETH_XLNX_GEM_TSU_TIMER_ADJUST_OFFSET);
+	}
+
+	return 0;
+}
+
+static int eth_xlnx_gem_ptp_clock_rate_adjust(const struct device *dev,
+					      double ratio)
+{
+	struct eth_xlnx_gem_dev_data *dev_data = DEV_DATA(dev);
+	uint64_t incr;
+
+	if (dev_data->tsu_incr_nominal == 0) {
+		return -EIO;
+	}
+
+	if (ratio < 0.9 || ratio > 1.1) {
+		return -EINVAL;
+	}
+
+	incr = (uint64_t)((double)dev_data->tsu_incr_nominal * ratio);
+	eth_xlnx_gem_tsu_set_incr(dev, incr);
+
+	return 0;
+}
+
+static DEVICE_API(ptp_clock, eth_xlnx_gem_ptp_api) = {
+	.set         = eth_xlnx_gem_ptp_clock_set,
+	.get         = eth_xlnx_gem_ptp_clock_get,
+	.adjust      = eth_xlnx_gem_ptp_clock_adjust,
+	.rate_adjust = eth_xlnx_gem_ptp_clock_rate_adjust,
+};
+
+static const struct device *eth_xlnx_gem_get_ptp_clock(const struct device *dev,
+						       struct net_if *iface __unused)
+{
+	const struct eth_xlnx_gem_dev_cfg *dev_conf = DEV_CFG(dev);
+
+	return dev_conf->ptp_clock;
+}
+#endif /* CONFIG_ETH_XLNX_GEM_PTP */
+
 #if defined(CONFIG_ETH_XLNX_GEM_HW_TIMESTAMP)
 static void eth_xlnx_gem_bd_timestamp(const struct device *dev,
 				      struct eth_xlnx_gem_bd *bd,
@@ -163,6 +257,9 @@ static void eth_xlnx_gem_bd_timestamp(const struct device *dev,
 
 static const struct ethernet_api eth_xlnx_gem_apis = {
 	.iface_api.init   = eth_xlnx_gem_iface_init,
+#ifdef CONFIG_ETH_XLNX_GEM_PTP
+	.get_ptp_clock	  = eth_xlnx_gem_get_ptp_clock,
+#endif
 	.get_capabilities = eth_xlnx_gem_get_capabilities,
 	.get_phy	  = eth_xlnx_gem_get_phy,
 	.send		  = eth_xlnx_gem_send,

@@ -250,8 +250,10 @@
 #define ETH_XLNX_GEM_TSU_TIMER_MSB_SEC_OFFSET		0x000001C0
 #define ETH_XLNX_GEM_TSU_TIMER_SEC_OFFSET		0x000001D0
 #define ETH_XLNX_GEM_TSU_TIMER_NSEC_OFFSET		0x000001D4
+#define ETH_XLNX_GEM_TSU_TIMER_ADJUST_OFFSET		0x000001D8
 #define ETH_XLNX_GEM_TSU_TIMER_INCR_OFFSET		0x000001DC
 
+#define ETH_XLNX_GEM_TSU_TIMER_ADJUST_SUB_BIT		BIT(31)
 #define ETH_XLNX_GEM_TSU_TIMER_INCR_NS_MASK		GENMASK(7, 0)
 
 /*
@@ -458,10 +460,14 @@ ETH_NET_DEVICE_DT_INST_DEFINE(port,\
 /* Device configuration data declaration macro */
 #define ETH_XLNX_GEM_DEV_CONFIG(port) \
 IF_ENABLED(DT_INST_NODE_HAS_PROP(port, pinctrl_0), (PINCTRL_DT_INST_DEFINE(port);))\
+IF_ENABLED(CONFIG_ETH_XLNX_GEM_PTP,\
+	(DEVICE_DECLARE(eth_xlnx_gem_ptp_clock_##port);))\
 static const struct eth_xlnx_gem_dev_cfg eth_xlnx_gem##port##_dev_cfg = {\
 	DEVICE_MMIO_NAMED_ROM_INIT_BY_NAME(mac, DT_DRV_INST(port)),\
 	DEVICE_MMIO_NAMED_ROM_INIT_BY_NAME(clkc, DT_DRV_INST(port)),\
 	.phy_dev			= DEVICE_DT_GET(DT_INST_PHANDLE(port, phy_handle)),\
+	IF_ENABLED(CONFIG_ETH_XLNX_GEM_PTP,\
+		(.ptp_clock = DEVICE_GET(eth_xlnx_gem_ptp_clock_##port),))\
 	IF_ENABLED(CONFIG_ETH_XLNX_GEM_TSU,\
 		(.tsu_clk_dev = DEVICE_DT_GET(DT_NODELABEL(clocks)),\
 		 .tsu_clk_id = DT_REG_ADDR(DT_INST_PHANDLE(port, clocks)),))\
@@ -583,6 +589,21 @@ if (dev == DEVICE_DT_INST_GET(port)) {\
 	dev_data->tx_tie_off_buffer = eth_xlnx_gem##port##_dma_area.tx_tie_off_buffer;\
 }
 
+#ifdef CONFIG_ETH_XLNX_GEM_PTP
+#define ETH_XLNX_GEM_PTP_CLOCK_INIT(port) \
+DEVICE_DEFINE(eth_xlnx_gem_ptp_clock_##port,\
+	PTP_CLOCK_NAME,\
+	NULL,\
+	NULL,\
+	&eth_xlnx_gem##port##_dev_data,\
+	&eth_xlnx_gem##port##_dev_cfg,\
+	POST_KERNEL,\
+	CONFIG_ETH_INIT_PRIORITY,\
+	&eth_xlnx_gem_ptp_api);
+#else
+#define ETH_XLNX_GEM_PTP_CLOCK_INIT(port)
+#endif /* CONFIG_ETH_XLNX_GEM_PTP */
+
 /* Top-level device initialization macro - bundles all of the above */
 #define ETH_XLNX_GEM_INITIALIZE(port) \
 ETH_XLNX_GEM_CONFIG_IRQ_FUNC(port);\
@@ -592,7 +613,8 @@ ETH_XLNX_GEM_BD_RINGS_DECL(port);\
 ETH_XLNX_GEM_BD_RINGS_INST(port);\
 ETH_XLNX_GEM_DMA_AREA_DECL(port);\
 ETH_XLNX_GEM_DMA_AREA_INST(port);\
-ETH_XLNX_GEM_NET_DEV_INIT(port);
+ETH_XLNX_GEM_NET_DEV_INIT(port);\
+ETH_XLNX_GEM_PTP_CLOCK_INIT(port);
 
 /* IRQ handler function type */
 typedef void (*eth_xlnx_gem_config_irq_t)(const struct device *dev);
@@ -695,6 +717,9 @@ struct eth_xlnx_gem_dev_cfg {
 	DEVICE_MMIO_NAMED_ROM(clkc);
 
 	const struct device		*phy_dev;
+#ifdef CONFIG_ETH_XLNX_GEM_PTP
+	const struct device		*ptp_clock;
+#endif
 #ifdef CONFIG_ETH_XLNX_GEM_TSU
 	const struct device		*tsu_clk_dev;
 	uint8_t				tsu_clk_id;
