@@ -59,7 +59,9 @@ struct ifx_cat1_i2c_data {
 	struct ifx_cat1_event_callback_data callback_data;
 	struct k_sem operation_sem;
 	struct k_sem transfer_sem;
+	struct i2c_msg next_msg;
 	bool error;
+	bool append_data;
 	uint32_t async_pending;
 	struct ifx_cat1_clock clock;
 #if defined(COMPONENT_CAT1B) || defined(COMPONENT_CAT1C) || defined(COMPONENT_CAT1D) || defined(CONFIG_SOC_SERIES_TVII_B_E)
@@ -468,7 +470,7 @@ static int _i2c_master_transfer_async(const struct device *dev, uint16_t address
 
 	if (tx != NULL) {
 		data->pending = (rx_size) ? CAT1_I2C_PENDING_TX_RX : CAT1_I2C_PENDING_TX;
-		data->tx_config.xferPending = (rx_size != 0u);
+		data->tx_config.xferPending = (rx_size != 0u) || (data->append_data == true);
 		Cy_SCB_I2C_MasterWrite(config->base, &data->tx_config, &data->context);
 		/* Receive covered by interrupt handler - i2c_isr_handler() */
 	} else if (rx != NULL) {
@@ -528,6 +530,16 @@ static int ifx_cat1_i2c_transfer(const struct device *dev, struct i2c_msg *msg, 
 				i++;
 				data->async_pending = CAT1_I2C_PENDING_TX_RX;
 			} else {
+				if(((i + 1) < num_msgs) && ((msg[i + 1].flags & I2C_MSG_READ) == 0))
+				{
+					data->append_data = true;
+					data->next_msg = msg[i+1];
+					i++;
+				}
+				else
+				{
+					data->append_data = false;
+				}
 				data->async_pending = CAT1_I2C_PENDING_TX;
 			}
 		}
@@ -674,6 +686,23 @@ static void i2c_isr_handler(const struct device *dev)
 {
 	struct ifx_cat1_i2c_data *data = (struct ifx_cat1_i2c_data *)dev->data;
 	const struct ifx_cat1_i2c_config *const config = dev->config;
+
+	bool tx_underflow =
+	0U != (Cy_SCB_GetTxInterruptStatusMasked(config->base) &
+	       CY_SCB_TX_INTR_UNDERFLOW);
+
+	if(data->append_data && data->context.state == CY_SCB_I2C_MASTER_TX_DONE && tx_underflow )
+	{
+		data->context.masterBuffer = data->next_msg.buf;
+		data->context.masterBufferSize = data->next_msg.len;
+		data->context.masterBufferIdx = 0U;
+		data->context.state = CY_SCB_I2C_MASTER_TX;
+		data->context.masterPause = false;
+		data->append_data = false;
+
+		Cy_SCB_ClearTxInterrupt(config->base, CY_SCB_TX_INTR_UNDERFLOW);
+		Cy_SCB_SetTxInterruptMask(config->base, CY_SCB_TX_INTR_LEVEL);
+	}
 
 	Cy_SCB_I2C_Interrupt(config->base, &data->context);
 
