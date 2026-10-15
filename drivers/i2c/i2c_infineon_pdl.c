@@ -618,6 +618,7 @@ static int ifx_cat1_i2c_configure(const struct device *dev, uint32_t dev_config)
 	 */
 	ifx_cat1_i2c_register_callback(dev, ifx_cat1_i2c_event_handler, (void *)(uintptr_t)dev);
 
+#if defined(CONFIG_PM) || defined(CONFIG_PM_DEVICE)
 	/*
 	 * Register the vendor PDL DeepSleep callback so the SCB is preserved across
 	 * DeepSleep. With device PM, only a DeepSleep wakeup source needs it (target-
@@ -638,6 +639,7 @@ static int ifx_cat1_i2c_configure(const struct device *dev, uint32_t dev_config)
 		/* Drop any stale registration when no longer a wakeup source. */
 		Cy_SysPm_UnregisterCallback(&data->i2c_deep_sleep);
 	}
+#endif /* CONFIG_PM || CONFIG_PM_DEVICE */
 
 	/* Release semaphore */
 	k_sem_give(&data->operation_sem);
