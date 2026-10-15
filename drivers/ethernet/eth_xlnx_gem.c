@@ -838,6 +838,10 @@ static enum ethernet_hw_caps eth_xlnx_gem_get_capabilities(
 
 	caps |= ETHERNET_PROMISC_MODE;
 
+#if defined(NET_ETH_MCAST_FILTER_SUPPORTED)
+	caps |= ETHERNET_HW_FILTERING;
+#endif
+
 	return caps;
 }
 
@@ -907,6 +911,37 @@ static int eth_xlnx_gem_get_config(const struct device *dev,
 	};
 }
 
+#if defined(NET_ETH_MCAST_FILTER_SUPPORTED)
+static void eth_xlnx_gem_mcast_hash_add(struct net_if *iface,
+					const struct net_eth_mcast_addr *maddr,
+					void *user_data)
+{
+	uint32_t *hash = user_data;
+	uint8_t index = 0;
+
+	ARG_UNUSED(iface);
+
+	for (uint8_t bit = 0; bit < (NET_ETH_ADDR_LEN * 8U); bit++) {
+		if ((maddr->addr.addr[bit / 8U] & BIT(bit % 8U)) != 0U) {
+			index ^= BIT(bit % 6U);
+		}
+	}
+
+	hash[index / 32U] |= BIT(index % 32U);
+}
+
+static void eth_xlnx_gem_mcast_filter_update(const struct device *dev,
+					     struct net_if *iface)
+{
+	uint32_t hash[2] = {0};
+
+	net_eth_mcast_addr_foreach(iface, eth_xlnx_gem_mcast_hash_add, hash);
+
+	sys_write32(hash[0], DEVICE_MMIO_NAMED_GET(dev, mac) + ETH_XLNX_GEM_HASHL_OFFSET);
+	sys_write32(hash[1], DEVICE_MMIO_NAMED_GET(dev, mac) + ETH_XLNX_GEM_HASHH_OFFSET);
+}
+#endif
+
 /**
  * @brief GEM hardware configuration data set function
  * Modifies hardware configuration details of the specified device
@@ -924,7 +959,7 @@ static int eth_xlnx_gem_get_config(const struct device *dev,
  *         is not supported by this function.
  */
 static int eth_xlnx_gem_set_config(const struct device *dev,
-				   struct net_if *iface __unused,
+				   struct net_if *iface,
 				   enum ethernet_config_type type,
 				   const struct ethernet_config *config)
 {
@@ -948,6 +983,15 @@ static int eth_xlnx_gem_set_config(const struct device *dev,
 		memcpy(dev_data->mac_addr, config->mac_address.addr, sizeof(dev_data->mac_addr));
 		eth_xlnx_gem_set_mac_address(dev);
 		break;
+#if defined(NET_ETH_MCAST_FILTER_SUPPORTED)
+	case ETHERNET_CONFIG_TYPE_FILTER:
+		if ((config->filter.type != ETHERNET_FILTER_TYPE_DST_MAC_ADDRESS) ||
+		    ((config->filter.mac_address.addr[0] & 0x01U) == 0U)) {
+			return -ENOTSUP;
+		}
+		eth_xlnx_gem_mcast_filter_update(dev, iface);
+		break;
+#endif
 	default:
 		return -ENOTSUP;
 	};
@@ -1249,7 +1293,8 @@ static void eth_xlnx_gem_set_initial_nwcfg(const struct device *dev)
 		/* [07]     Receive unicast hash frames */
 		reg_val |= ETH_XLNX_GEM_NWCFG_UCASTHASHEN_BIT;
 	}
-	if (dev_conf->enable_mcast_hash) {
+	if (dev_conf->enable_mcast_hash ||
+	    IS_ENABLED(NET_ETH_MCAST_FILTER_SUPPORTED)) {
 		/* [06]     Receive multicast hash frames */
 		reg_val |= ETH_XLNX_GEM_NWCFG_MCASTHASHEN_BIT;
 	}
