@@ -33,6 +33,9 @@
 #endif
 #ifdef CONFIG_ETH_XLNX_GEM_PTP
 #include <zephyr/drivers/ptp_clock.h>
+#if defined(CONFIG_NET_GPTP)
+#include <zephyr/net/gptp.h>
+#endif
 #endif
 
 #include "eth_xlnx_gem_priv.h"
@@ -223,6 +226,97 @@ static const struct device *eth_xlnx_gem_get_ptp_clock(const struct device *dev,
 
 	return dev_conf->ptp_clock;
 }
+
+#if defined(CONFIG_NET_GPTP) && !defined(CONFIG_ETH_XLNX_GEM_HW_TIMESTAMP)
+static struct gptp_hdr *eth_xlnx_gem_gptp_hdr(struct net_pkt *pkt, bool is_tx)
+{
+	struct net_eth_hdr *eth_hdr = (struct net_eth_hdr *)net_pkt_data(pkt);
+
+	if (ntohs(eth_hdr->type) != NET_ETH_PTYPE_PTP) {
+		return NULL;
+	}
+
+	if (is_tx) {
+		if (pkt->frags->frags == NULL) {
+			return NULL;
+		}
+		return (struct gptp_hdr *)pkt->frags->frags->data;
+	}
+
+	return (struct gptp_hdr *)(pkt->frags->data + sizeof(struct net_eth_hdr));
+}
+
+static bool eth_xlnx_gem_need_tx_timestamp(struct gptp_hdr *hdr)
+{
+	switch (hdr->message_type) {
+	case GPTP_SYNC_MESSAGE:
+	case GPTP_PATH_DELAY_RESP_MESSAGE:
+		return true;
+	default:
+		return false;
+	}
+}
+
+static void eth_xlnx_gem_read_ts(mm_reg_t mac, uint32_t msb_off,
+				 uint32_t sec_off, uint32_t nsec_off,
+				 struct net_ptp_time *ts)
+{
+	ts->second = ((uint64_t)(sys_read32(mac + msb_off) & 0xFFFF) << 32) |
+		     sys_read32(mac + sec_off);
+	ts->nanosecond = sys_read32(mac + nsec_off);
+}
+
+static void eth_xlnx_gem_tx_timestamp(const struct device *dev, struct net_pkt *pkt)
+{
+	mm_reg_t mac = DEVICE_MMIO_NAMED_GET(dev, mac);
+	struct gptp_hdr *hdr = eth_xlnx_gem_gptp_hdr(pkt, true);
+	struct net_ptp_time ts;
+
+	if (hdr == NULL) {
+		return;
+	}
+
+	if (hdr->message_type == GPTP_SYNC_MESSAGE) {
+		eth_xlnx_gem_read_ts(mac, ETH_XLNX_GEM_TSU_PTP_TX_MSB_SEC_OFFSET,
+				     ETH_XLNX_GEM_TSU_PTP_TX_SEC_OFFSET,
+				     ETH_XLNX_GEM_TSU_PTP_TX_NSEC_OFFSET, &ts);
+	} else {
+		eth_xlnx_gem_read_ts(mac, ETH_XLNX_GEM_TSU_PEER_TX_MSB_SEC_OFFSET,
+				     ETH_XLNX_GEM_TSU_PEER_TX_SEC_OFFSET,
+				     ETH_XLNX_GEM_TSU_PEER_TX_NSEC_OFFSET, &ts);
+	}
+
+	net_pkt_set_timestamp(pkt, &ts);
+
+	if (eth_xlnx_gem_need_tx_timestamp(hdr)) {
+		net_if_add_tx_timestamp(pkt);
+	}
+}
+
+static void eth_xlnx_gem_rx_timestamp(const struct device *dev, struct net_pkt *pkt)
+{
+	mm_reg_t mac = DEVICE_MMIO_NAMED_GET(dev, mac);
+	struct gptp_hdr *hdr = eth_xlnx_gem_gptp_hdr(pkt, false);
+	struct net_ptp_time ts;
+
+	if (hdr == NULL) {
+		return;
+	}
+
+	if (hdr->message_type == GPTP_SYNC_MESSAGE) {
+		eth_xlnx_gem_read_ts(mac, ETH_XLNX_GEM_TSU_PTP_RX_MSB_SEC_OFFSET,
+				     ETH_XLNX_GEM_TSU_PTP_RX_SEC_OFFSET,
+				     ETH_XLNX_GEM_TSU_PTP_RX_NSEC_OFFSET, &ts);
+	} else {
+		eth_xlnx_gem_read_ts(mac, ETH_XLNX_GEM_TSU_PEER_RX_MSB_SEC_OFFSET,
+				     ETH_XLNX_GEM_TSU_PEER_RX_SEC_OFFSET,
+				     ETH_XLNX_GEM_TSU_PEER_RX_NSEC_OFFSET, &ts);
+	}
+
+	net_pkt_set_timestamp(pkt, &ts);
+	net_pkt_set_rx_timestamping(pkt, true);
+}
+#endif /* CONFIG_NET_GPTP && !CONFIG_ETH_XLNX_GEM_HW_TIMESTAMP */
 #endif /* CONFIG_ETH_XLNX_GEM_PTP */
 
 #if defined(CONFIG_ETH_XLNX_GEM_HW_TIMESTAMP)
@@ -718,6 +812,8 @@ static int eth_xlnx_gem_send(const struct device *dev, struct net_pkt *pkt)
 			&dev_data->tx_bd_ring.first_bd[first_bd_idx], pkt);
 		net_if_add_tx_timestamp(pkt);
 	}
+#elif defined(CONFIG_ETH_XLNX_GEM_PTP) && defined(CONFIG_NET_GPTP)
+	eth_xlnx_gem_tx_timestamp(dev, pkt);
 #endif
 
 	return 0;
@@ -1761,6 +1857,10 @@ static void eth_xlnx_gem_handle_rx_pending(const struct device *dev)
 
 		/* Propagate the received packet to the network stack */
 		if (pkt != NULL) {
+#if defined(CONFIG_ETH_XLNX_GEM_PTP) && defined(CONFIG_NET_GPTP) && \
+	!defined(CONFIG_ETH_XLNX_GEM_HW_TIMESTAMP)
+			eth_xlnx_gem_rx_timestamp(dev, pkt);
+#endif
 			if (net_recv_data(dev_data->iface, pkt) < 0) {
 				LOG_ERR("%s RX packet hand-over to IP stack failed",
 					dev->name);

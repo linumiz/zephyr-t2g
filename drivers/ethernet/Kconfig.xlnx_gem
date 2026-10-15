@@ -36,6 +36,7 @@ config ETH_XLNX_GEM_TSU
 config ETH_XLNX_GEM_PTP
 	bool "PTP clock support"
 	depends on ETH_XLNX_GEM
+	default y if NET_GPTP
 	select ETH_XLNX_GEM_TSU
 	select PTP_CLOCK
 	help
