@@ -27,6 +27,7 @@
 		zephyr,console = &uart3;
 		zephyr,shell-uart = &uart3;
 		zephyr,flash-controller = &flash_controller;
+		zephyr,canbus = &can0;
 	};
 };
 
