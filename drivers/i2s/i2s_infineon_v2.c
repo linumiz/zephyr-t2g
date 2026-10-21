@@ -140,7 +140,7 @@ static int compute_clk_div(const struct device *dev, const struct i2s_config *cf
 		return -EIO;
 	}
 
-	div = clock / (sck * 8U);
+	div = DIV_ROUND_CLOSEST(clock, sck);
 	if (div < 1U || div > 64U) {
 		LOG_ERR("Clk div out of range: %u", div);
 		return -EINVAL;
