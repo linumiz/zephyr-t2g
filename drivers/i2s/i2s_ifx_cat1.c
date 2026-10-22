@@ -10,7 +10,9 @@
 #include <zephyr/drivers/dma.h>
 #include <zephyr/irq.h>
 #include <zephyr/logging/log.h>
+#include <zephyr/sys/util.h>
 #include <cy_i2s.h>
+#include <cy_trigmux.h>
 
 LOG_MODULE_REGISTER(i2s_ifx_cat1, CONFIG_I2S_LOG_LEVEL);
 
@@ -60,6 +62,7 @@ struct ifx_i2s_config {
 	I2S_Type                        *reg;
 	const struct pinctrl_dev_config *pcfg;
 	void (*irq_config)(const struct device *dev);
+	uint8_t                         mclk_div;
 };
 
 static int  start_dma_tx_transfer(const struct device *dev);
@@ -85,6 +88,27 @@ static cy_en_i2s_len_t word_size_to_pdl_len(uint8_t ws)
 	}
 }
 
+static int mclk_div_to_pdl(uint8_t d, cy_en_i2s_mclk_div_t *out)
+{
+	switch (d) {
+	case 1:
+		*out = CY_I2S_MCLK_DIV_1;
+		break;
+	case 2:
+		*out = CY_I2S_MCLK_DIV_2;
+		break;
+	case 4:
+		*out = CY_I2S_MCLK_DIV_4;
+		break;
+	case 8:
+		*out = CY_I2S_MCLK_DIV_8;
+		break;
+	default:
+		return -EINVAL;
+	}
+	return 0;
+}
+
 static uint32_t word_size_to_dma_bytes(uint8_t ws)
 {
 	if (ws <= 8U) {
@@ -99,14 +123,25 @@ static int compute_clk_div(const struct i2s_config *cfg, uint8_t *out)
 {
 	uint32_t sck = cfg->frame_clk_freq * (uint32_t)cfg->channels * 32U;
 	uint32_t clock, div;
+	int ret;
 
-	clock_control_get_rate(DEVICE_DT_GET(DT_NODELABEL(clk_hf5)),
-			       NULL, &clock);
 	if (sck == 0U) {
 		return -EINVAL;
 	}
 
-	div = clock / (sck * 8U);
+	ret = clock_control_get_rate(DEVICE_DT_GET(DT_NODELABEL(clk_hf5)),
+				     NULL, &clock);
+	if (ret < 0) {
+		LOG_ERR("clock_control_get_rate failed: %d", ret);
+		return ret;
+	}
+	if (clock == 0U) {
+		return -EIO;
+	}
+
+	div = DIV_ROUND_CLOSEST(clock, sck * 8U);
+	LOG_INF("clk_hf5=%u Hz sck=%u -> clkDiv=%u (MCLK=clk_hf5/4=%u Hz)",
+		clock, sck, div, clock / 4U);
 	if (div < 1U || div > 64U) {
 		LOG_ERR("Clk div out of range: %u", div);
 		return -EINVAL;
@@ -121,6 +156,68 @@ static void queue_flush(struct i2s_stream *s)
 	while (k_msgq_get(&s->queue, &item, K_NO_WAIT) == 0) {
 		k_mem_slab_free(s->cfg.mem_slab, item.buffer);
 	}
+}
+
+static uint32_t i2s_tx_trig_line(uint32_t tx_dma_channel)
+{
+	switch (tx_dma_channel) {
+	case 55:
+		return TRIG_OUT_1TO1_5_I2S_TX_TO_PDMA10;
+	case 57:
+		return TRIG_OUT_1TO1_5_I2S_TX_TO_PDMA11;
+	case 59:
+		return TRIG_OUT_1TO1_5_I2S_TX_TO_PDMA12;
+	default:
+		return 0U;
+	}
+}
+
+static void i2s_tx_hw_trigger_enable(const struct device *dev)
+{
+	const struct ifx_i2s_config *cfg = dev->config;
+	struct ifx_i2s_data *data = dev->data;
+	uint32_t trig = i2s_tx_trig_line(data->dma_tx.channel_num);
+
+	if (trig == 0U) {
+		LOG_WRN("No HW trigger line for TX DMA ch %u; using SW trigger",
+			data->dma_tx.channel_num);
+		return;
+	}
+
+	(void)Cy_TrigMux_Select(trig, false, TRIGGER_TYPE_LEVEL);
+	cfg->reg->TR_CTL |= I2S_TR_CTL_TX_REQ_EN_Msk;
+	data->dma_tx.dma_cfg.dma_slot = 1U;
+}
+
+static uint32_t i2s_rx_trig_line(uint32_t rx_dma_channel)
+{
+	switch (rx_dma_channel) {
+	case 56:
+		return TRIG_OUT_1TO1_5_I2S_RX_TO_PDMA10;
+	case 58:
+		return TRIG_OUT_1TO1_5_I2S_RX_TO_PDMA11;
+	case 60:
+		return TRIG_OUT_1TO1_5_I2S_RX_TO_PDMA12;
+	default:
+		return 0U;
+	}
+}
+
+static void i2s_rx_hw_trigger_enable(const struct device *dev)
+{
+	const struct ifx_i2s_config *cfg = dev->config;
+	struct ifx_i2s_data *data = dev->data;
+	uint32_t trig = i2s_rx_trig_line(data->dma_rx.channel_num);
+
+	if (trig == 0U) {
+		LOG_WRN("No HW trigger line for RX DMA ch %u; using SW trigger",
+			data->dma_rx.channel_num);
+		return;
+	}
+
+	(void)Cy_TrigMux_Select(trig, false, TRIGGER_TYPE_LEVEL);
+	cfg->reg->TR_CTL |= I2S_TR_CTL_RX_REQ_EN_Msk;
+	data->dma_rx.dma_cfg.dma_slot = 1U;
 }
 
 static int start_dma_tx_transfer(const struct device *dev)
@@ -161,7 +258,6 @@ fail:
 static int start_dma_rx_transfer(const struct device *dev)
 {
 	struct ifx_i2s_data *data = dev->data;
-	const struct ifx_i2s_config *cfg = dev->config;
 	struct i2s_stream *stream = &data->rx;
 	struct dma_channel *dma = &data->dma_rx;
 	int ret;
@@ -188,8 +284,6 @@ static int start_dma_rx_transfer(const struct device *dev)
 		goto fail;
 	}
 
-	Cy_I2S_SetInterruptMask(cfg->reg,
-		Cy_I2S_GetInterruptMask(cfg->reg) & ~CY_I2S_INTR_RX_TRIGGER);
 	return 0;
 fail:
 	k_mem_slab_free(stream->cfg.mem_slab, stream->mem_block);
@@ -214,10 +308,16 @@ static int i2s_tx_stream_start(const struct device *dev)
 static int i2s_rx_stream_start(const struct device *dev)
 {
 	const struct ifx_i2s_config *cfg = dev->config;
+	int ret;
 
 	Cy_I2S_SetInterruptMask(cfg->reg,
-		Cy_I2S_GetInterruptMask(cfg->reg) |
-		CY_I2S_INTR_RX_TRIGGER | INTR_RX_ERRORS);
+		Cy_I2S_GetInterruptMask(cfg->reg) | INTR_RX_ERRORS);
+
+	ret = start_dma_rx_transfer(dev);
+	if (ret != 0) {
+		return ret;
+	}
+
 	Cy_I2S_EnableRx(cfg->reg);
 	return 0;
 }
@@ -268,7 +368,6 @@ static void dma_tx_callback(const struct device *dma_dev, void *arg,
 	struct ifx_i2s_data *data = dev->data;
 	const struct ifx_i2s_config *cfg = dev->config;
 	struct i2s_stream *s = &data->tx;
-	uint32_t mask;
 
 	ARG_UNUSED(dma_dev);
 	ARG_UNUSED(channel);
@@ -286,23 +385,28 @@ static void dma_tx_callback(const struct device *dma_dev, void *arg,
 	k_mem_slab_free(s->cfg.mem_slab, s->mem_block);
 	s->mem_block = NULL;
 
-	Cy_I2S_ClearInterrupt(cfg->reg, CY_I2S_INTR_TX_TRIGGER);
-	mask = Cy_I2S_GetInterruptMask(cfg->reg);
-	Cy_I2S_SetInterruptMask(cfg->reg, mask | CY_I2S_INTR_TX_TRIGGER);
-
-	if (s->flags & SF_XFER_PENDING) {
-		s->flags &= ~SF_XFER_PENDING;
-		(void)start_dma_tx_transfer(dev);
-	}
-
 	if (s->flags & SF_WAIT_START) {
 		s->flags &= ~SF_WAIT_START;
-		Cy_I2S_ClearInterrupt(cfg->reg,
-				      CY_I2S_INTR_TX_TRIGGER | INTR_TX_ERRORS);
-		mask = Cy_I2S_GetInterruptMask(cfg->reg);
-		Cy_I2S_SetInterruptMask(cfg->reg,
-					mask | CY_I2S_INTR_TX_TRIGGER | INTR_TX_ERRORS);
 		Cy_I2S_EnableTx(cfg->reg);
+	}
+
+	switch (s->state) {
+	case I2S_STATE_RUNNING:
+	case I2S_STATE_STOPPING:
+		if (s->flags & SF_LAST_BLOCK) {
+			for (int i = 0; i < 4; i++) {
+				Cy_I2S_WriteTxData(cfg->reg, 0U);
+			}
+			s->flags |= SF_DRAIN;
+		} else {
+			(void)start_dma_tx_transfer(dev);
+		}
+		break;
+	case I2S_STATE_ERROR:
+		i2s_tx_stream_disable(dev, false);
+		break;
+	default:
+		break;
 	}
 }
 
@@ -311,7 +415,6 @@ static void dma_rx_callback(const struct device *dma_dev, void *arg,
 {
 	const struct device *dev = arg;
 	struct ifx_i2s_data *data = dev->data;
-	const struct ifx_i2s_config *cfg = dev->config;
 	struct i2s_stream *s = &data->rx;
 	struct queue_item item;
 
@@ -343,70 +446,8 @@ static void dma_rx_callback(const struct device *dma_dev, void *arg,
 		return;
 	}
 
-	if (s->flags & SF_XFER_PENDING) {
-		s->flags &= ~SF_XFER_PENDING;
+	if (s->state == I2S_STATE_RUNNING || s->state == I2S_STATE_STOPPING) {
 		(void)start_dma_rx_transfer(dev);
-		return;
-	}
-
-	Cy_I2S_SetInterruptMask(cfg->reg,
-				Cy_I2S_GetInterruptMask(cfg->reg) | CY_I2S_INTR_RX_TRIGGER);
-}
-
-static void tx_fifo_trigger_handler(const struct device *dev)
-{
-	struct ifx_i2s_data *data = dev->data;
-	const struct ifx_i2s_config *cfg = dev->config;
-	struct i2s_stream *s = &data->tx;
-
-	switch (s->state) {
-	case I2S_STATE_RUNNING:
-	case I2S_STATE_STOPPING:
-		Cy_I2S_SetInterruptMask(cfg->reg,
-			Cy_I2S_GetInterruptMask(cfg->reg) &
-			~CY_I2S_INTR_TX_TRIGGER);
-
-		if (s->mem_block == NULL) {
-			if (s->flags & SF_LAST_BLOCK) {
-				for (int i = 0; i < 4; i++)
-					Cy_I2S_WriteTxData(cfg->reg, 0U);
-				s->flags |= SF_DRAIN;
-			} else {
-				(void)start_dma_tx_transfer(dev);
-			}
-		} else {
-			s->flags |= SF_XFER_PENDING;
-		}
-		break;
-	case I2S_STATE_ERROR:
-		i2s_tx_stream_disable(dev, false);
-		break;
-	default:
-		LOG_ERR("TX trigger: unhandled state %d", s->state);
-		break;
-	}
-}
-
-static void rx_fifo_trigger_handler(const struct device *dev)
-{
-	struct ifx_i2s_data *data = dev->data;
-	struct i2s_stream *s = &data->rx;
-
-	switch (s->state) {
-	case I2S_STATE_RUNNING:
-	case I2S_STATE_STOPPING:
-		if (s->mem_block == NULL) {
-			(void)start_dma_rx_transfer(dev);
-		} else {
-			s->flags |= SF_XFER_PENDING;
-		}
-		break;
-	case I2S_STATE_ERROR:
-		i2s_rx_stream_disable(dev, false);
-		break;
-	default:
-		LOG_ERR("RX trigger: unhandled state %d", s->state);
-		break;
 	}
 }
 
@@ -429,10 +470,6 @@ static void i2s_isr(const struct device *dev)
 			? I2S_STATE_READY : I2S_STATE_ERROR;
 	}
 
-	if (intr & CY_I2S_INTR_TX_TRIGGER) {
-		tx_fifo_trigger_handler(dev);
-	}
-
 	if (intr & CY_I2S_INTR_RX_OVERFLOW) {
 		 LOG_ERR("RX overflow");
 		 data->rx.state = I2S_STATE_ERROR;
@@ -443,14 +480,59 @@ static void i2s_isr(const struct device *dev)
 		data->rx.state = I2S_STATE_ERROR;
 	}
 
-	if (intr & CY_I2S_INTR_RX_TRIGGER) {
-		if (data->rx.state == I2S_STATE_STOPPING) {
-			Cy_I2S_DisableRx(cfg->reg);
-		}
-		rx_fifo_trigger_handler(dev);
+	Cy_I2S_ClearInterrupt(cfg->reg, intr);
+}
+
+static int i2s_fill_dir_config(struct ifx_i2s_data *data, enum i2s_dir dir,
+			    const struct i2s_config *c, cy_stc_i2s_config_t *pdl)
+{
+	cy_en_i2s_alignment_t align;
+	cy_en_i2s_len_t wlen = word_size_to_pdl_len(c->word_size);
+	uint32_t dma_bytes = word_size_to_dma_bytes(c->word_size);
+	uint32_t blk_samp = (uint32_t)c->block_size / dma_bytes;
+	bool clk_inv = !!(c->format & I2S_FMT_BIT_CLK_INV);
+	bool master = !(c->options & I2S_OPT_BIT_CLK_SLAVE);
+
+	switch (c->format & I2S_FMT_DATA_FORMAT_MASK) {
+	case I2S_FMT_DATA_FORMAT_I2S:
+		align = CY_I2S_I2S_MODE;
+		break;
+	case I2S_FMT_DATA_FORMAT_LEFT_JUSTIFIED:
+		align = CY_I2S_LEFT_JUSTIFIED;
+		break;
+	default:
+		return -EINVAL;
 	}
 
-	Cy_I2S_ClearInterrupt(cfg->reg, intr);
+	if (dir == I2S_DIR_TX) {
+		pdl->txEnabled          = true;
+		pdl->txMasterMode       = master;
+		pdl->txAlignment        = align;
+		pdl->txWsPulseWidth     = CY_I2S_WS_ONE_CHANNEL_LENGTH;
+		pdl->txSckoInversion    = clk_inv;
+		pdl->txSckiInversion    = clk_inv;
+		pdl->txChannels         = 2U;
+		pdl->txChannelLength    = CY_I2S_LEN32;
+		pdl->txWordLength       = wlen;
+		pdl->txOverheadValue    = CY_I2S_OVHDATA_ZERO;
+		pdl->txFifoTriggerLevel = (uint8_t)(blk_samp / 2U);
+		data->dma_tx.dma_cfg.source_data_size = dma_bytes;
+		data->dma_tx.dma_cfg.dest_data_size   = dma_bytes;
+	} else {
+		pdl->rxEnabled          = true;
+		pdl->rxMasterMode       = master;
+		pdl->rxAlignment        = align;
+		pdl->rxWsPulseWidth     = CY_I2S_WS_ONE_CHANNEL_LENGTH;
+		pdl->rxSckoInversion    = clk_inv;
+		pdl->rxSckiInversion    = clk_inv;
+		pdl->rxChannels         = 2U;
+		pdl->rxChannelLength    = CY_I2S_LEN32;
+		pdl->rxWordLength       = wlen;
+		pdl->rxFifoTriggerLevel = (uint8_t)(blk_samp - 1U);
+		data->dma_rx.dma_cfg.source_data_size = dma_bytes;
+		data->dma_rx.dma_cfg.dest_data_size   = dma_bytes;
+	}
+	return 0;
 }
 
 static int ifx_i2s_configure(const struct device *dev, enum i2s_dir dir,
@@ -460,11 +542,13 @@ static int ifx_i2s_configure(const struct device *dev, enum i2s_dir dir,
 	struct ifx_i2s_data *data = dev->data;
 	cy_stc_i2s_config_t pdl = {0};
 	struct i2s_stream *stream;
+	struct i2s_stream *other;
+	enum i2s_dir other_dir;
 	cy_en_i2s_alignment_t align;
 	cy_en_i2s_len_t wlen;
 	uint32_t dma_bytes, blk_samp;
 	uint8_t clk_div;
-	bool master, clk_inv;
+	bool master, clk_inv, other_ready;
 	int ret;
 
 	if (dir == I2S_DIR_BOTH) {
@@ -523,15 +607,29 @@ static int ifx_i2s_configure(const struct device *dev, enum i2s_dir dir,
 		return -EINVAL;
 	}
 
+	other = (dir == I2S_DIR_TX) ? &data->rx : &data->tx;
+	other_dir = (dir == I2S_DIR_TX) ? I2S_DIR_RX : I2S_DIR_TX;
+	other_ready = (other->state == I2S_STATE_READY);
+
 	if (master) {
 		ret = compute_clk_div(i2s_cfg, &clk_div);
-		if (ret) return ret;
+		if (ret) {
+			return ret;
+		}
+	} else if (other_ready && !(other->cfg.options & I2S_OPT_BIT_CLK_SLAVE)) {
+		ret = compute_clk_div(&other->cfg, &clk_div);
+		if (ret) {
+			return ret;
+		}
 	} else {
 		clk_div = 2U;
 	}
 
 	pdl.clkDiv  = clk_div;
-	pdl.mclkDiv = CY_I2S_MCLK_DIV_8;
+	if (mclk_div_to_pdl(cfg->mclk_div, &pdl.mclkDiv) != 0) {
+		LOG_ERR("invalid mclk-div %u (allowed: 1, 2, 4, 8)", cfg->mclk_div);
+		return -EINVAL;
+	}
 	pdl.mclkEn  = true;
 
 	if (dir == I2S_DIR_TX) {
@@ -563,11 +661,32 @@ static int ifx_i2s_configure(const struct device *dev, enum i2s_dir dir,
 		data->dma_rx.dma_cfg.dest_data_size   = dma_bytes;
 	}
 
+	if (other_ready) {
+		ret = i2s_fill_dir_config(data, other_dir, &other->cfg, &pdl);
+		if (ret) {
+			return ret;
+		}
+	}
+
 	if (CY_I2S_SUCCESS != Cy_I2S_Init(cfg->reg, &pdl)) {
 		LOG_ERR("Cy_I2S_Init failed");
 		return -EIO;
 	}
+
 	Cy_I2S_SetInterruptMask(cfg->reg, INTR_TX_ERRORS | INTR_RX_ERRORS);
+
+	if (dir == I2S_DIR_TX) {
+		i2s_tx_hw_trigger_enable(dev);
+	} else {
+		i2s_rx_hw_trigger_enable(dev);
+	}
+	if (other_ready) {
+		if (other_dir == I2S_DIR_TX) {
+			i2s_tx_hw_trigger_enable(dev);
+		} else {
+			i2s_rx_hw_trigger_enable(dev);
+		}
+	}
 
 	queue_flush(stream);
 	memcpy(&stream->cfg, i2s_cfg, sizeof(struct i2s_config));
@@ -614,6 +733,16 @@ static int ifx_i2s_write(const struct device *dev, void *mem_block, size_t size)
 	ret = k_msgq_put(&s->queue, &item, SYS_TIMEOUT_MS(s->cfg.timeout));
 	if (ret) {
 		 LOG_ERR("k_msgq_put failed %d", ret);
+		 return ret;
+	}
+
+	if (s->state == I2S_STATE_RUNNING) {
+		unsigned int key = irq_lock();
+
+		if (s->mem_block == NULL) {
+			(void)start_dma_tx_transfer(dev);
+		}
+		irq_unlock(key);
 	}
 	return ret;
 }
@@ -695,7 +824,9 @@ static int ifx_i2s_init(const struct device *dev)
 	int ret;
 
 	ret = pinctrl_apply_state(cfg->pcfg, PINCTRL_STATE_DEFAULT);
-	if (ret < 0) return ret;
+	if (ret < 0) {
+		return ret;
+	}
 
 	if (!device_is_ready(data->dma_tx.dev_dma) ||
 	    !device_is_ready(data->dma_rx.dev_dma)) {
@@ -761,6 +892,7 @@ static DEVICE_API(i2s, ifx_i2s_api) = {
 		.reg        = (I2S_Type *)DT_INST_REG_ADDR(n),            \
 		.pcfg       = PINCTRL_DT_INST_DEV_CONFIG_GET(n),          \
 		.irq_config = ifx_i2s_irq_##n,                            \
+		.mclk_div   = DT_INST_PROP_OR(n, mclk_div, 4),           \
 	};                                                                \
 	DEVICE_DT_INST_DEFINE(n, &ifx_i2s_init, NULL,                     \
 			      &i2s_data_##n, &i2s_cfg_##n,                \
