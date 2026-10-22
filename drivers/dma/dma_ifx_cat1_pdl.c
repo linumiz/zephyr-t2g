@@ -30,6 +30,7 @@ struct ifx_cat1_dma_channel {
 	uint32_t channel_direction: 3;
 	uint32_t complete_callback_en: 1;
 	uint32_t error_callback_dis: 1;
+	uint32_t hw_triggered: 1;
 
 	cy_stc_dma_descriptor_t descr;
 	IRQn_Type irq;
@@ -197,6 +198,7 @@ static int ifx_cat1_dma_config(const struct device *dev, uint32_t channel,
 	data->channels[channel].channel_direction = config->channel_direction;
 	data->channels[channel].complete_callback_en = config->complete_callback_en;
 	data->channels[channel].error_callback_dis = config->error_callback_dis;
+	data->channels[channel].hw_triggered = (config->dma_slot != 0u) ? 1u : 0u;
 
 	/* Lock and page in the channel configuration */
 	uint32_t key = irq_lock();
@@ -255,7 +257,8 @@ static int ifx_cat1_dma_config(const struct device *dev, uint32_t channel,
 		}
 
 		descriptor_config.triggerOutType = CY_DMA_DESCR_CHAIN;
-		descriptor_config.triggerInType = CY_DMA_DESCR_CHAIN;
+		descriptor_config.triggerInType =
+			(config->dma_slot != 0u) ? CY_DMA_DESCR : CY_DMA_DESCR_CHAIN;
 
 		/* Set data size byte / 2 bytes / word */
 		descriptor_config.dataSize = _convert_dma_data_size_z_to_pdl(config);
@@ -384,6 +387,7 @@ handle_error:
 static int ifx_cat1_dma_start(const struct device *dev, uint32_t channel)
 {
 	const struct ifx_cat1_dma_config *const cfg = dev->config;
+	struct ifx_cat1_dma_data *data = dev->data;
 
 	if (channel >= DMA_CH_NUM) {
 		LOG_ERR("Unsupported channel");
@@ -401,7 +405,9 @@ static int ifx_cat1_dma_start(const struct device *dev, uint32_t channel)
 	/* Enable DMA channel */
 	Cy_DMA_Channel_Enable(cfg->regs, channel);
 
-	ifx_cat1_dma_trig(dev, channel);
+	if (!data->channels[channel].hw_triggered) {
+		ifx_cat1_dma_trig(dev, channel);
+	}
 
 	/* Invalidate the cache after DMA transfer to reload the updated memory (its important to do
 	 * this after the DMA Enable, otherwise, the updates made by DMA transfer are not copied to
