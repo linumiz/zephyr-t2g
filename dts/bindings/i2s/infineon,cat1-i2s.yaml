@@ -25,3 +25,11 @@ properties:
 
   pinctrl-names:
     required: true
+
+  mclk-div:
+    type: int
+    default: 4
+    enum: [1, 2, 4, 8]
+    description: |
+      Divider from the AUDIOSS source clock (clk_hf5) to the MCLK output that
+      feeds the external codec.
