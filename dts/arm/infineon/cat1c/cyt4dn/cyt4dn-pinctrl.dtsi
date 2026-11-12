@@ -30,13 +30,13 @@
 				drive-push-pull;
 			};
 
-                       /omit-if-no-ref/ p0_4_scb11_i2c_scl: p0_4_scb11_i2c_scl {
+                       /omit-if-no-ref/ p0_4_scb11_i2c_sda: p0_4_scb11_i2c_sda {
                                 pinmux = <DT_CAT1_PINMUX(0, 4, HSIOM_SEL_ACT_15)>;
                                 drive-open-drain;
                                 input-enable;
                         };
 
-                        /omit-if-no-ref/ p0_5_scb11_i2c_sda: p0_5_scb11_i2c_sda {
+                        /omit-if-no-ref/ p0_5_scb11_i2c_scl: p0_5_scb11_i2c_scl {
                                 pinmux = <DT_CAT1_PINMUX(0, 5, HSIOM_SEL_ACT_15)>;
                                 drive-open-drain;
                                 input-enable;
@@ -70,7 +70,6 @@
 			/omit-if-no-ref/ p5_2_can0_1_tx: p5_2_can0_1_tx {
 				pinmux = <DT_CAT1_PINMUX(5, 2, HSIOM_SEL_ACT_13)>;
 				drive-push-pull;
-				input-enable;
 			};
 
 			/omit-if-no-ref/ p5_1_can0_0_rx: p5_1_can0_0_rx {
