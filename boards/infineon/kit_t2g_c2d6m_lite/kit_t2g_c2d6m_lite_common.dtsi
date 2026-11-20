@@ -90,6 +90,7 @@ spi0: &scb0 {
 	#size-cells = <0>;
 	compatible = "infineon,spi";
 	clocks = <&peri0_group1_16bit_3>;
+	zephyr,disabling-power-states = <&deepsleep>;
 
 	pinctrl-0 = <&p11_3_scb0_spi_mosi &p11_0_scb0_spi_miso &p11_2_scb0_spi_clk>;
 	pinctrl-names = "default";
@@ -105,6 +106,7 @@ uart7: &scb7 {
 	dmas = <&dma1 30>, <&dma1 31>;
 	dma-names = "tx", "rx";
 	clocks = <&peri0_group1_8bit_1>;
+	zephyr,disabling-power-states = <&deepsleep>;
 
 	/* UART pins */
 	pinctrl-0 = <&p9_0_scb7_uart_rx &p9_1_scb7_uart_tx>;
@@ -117,6 +119,7 @@ uart9: &scb9 {
 	dmas = <&dma1 34>, <&dma1 35>;
 	dma-names = "tx", "rx";
 	clocks = <&peri0_group1_8bit_0>;
+	zephyr,disabling-power-states = <&deepsleep>;
 
 	/* UART pins */
 	pinctrl-0 = <&p29_0_scb9_uart_rx &p29_1_scb9_uart_tx>;
@@ -126,6 +129,7 @@ uart9: &scb9 {
 i2c11: &scb11 {
 	compatible = "infineon,i2c";
 	clocks = <&peri0_group1_8bit_2>;
+	zephyr,disabling-power-states = <&deepsleep>;
         #address-cells = <1>;
         #size-cells = <0>;
 	pinctrl-0 = <&p0_4_scb11_i2c_scl &p0_5_scb11_i2c_sda>;
@@ -137,11 +141,13 @@ i2c11: &scb11 {
 	total-channels = <24>;
 	clock-frequency = <26670000>;
 	clocks = <&peri0_group1_8bit_2>;
+	zephyr,disabling-power-states = <&deepsleep>;
 	status = "okay";
 };
 
 &i2s0 {
 	clocks = <&clk_hf5>;
+	zephyr,disabling-power-states = <&deepsleep>;
 	pinctrl-0 = <&p15_6_tdm_i2s0_tx_mck &p15_7_tdm_i2s0_tx_sck
 		     &p16_0_tdm_i2s0_tx_fsync &p16_1_tdm_i2s0_tx_sd>;
 	pinctrl-names = "default";
@@ -158,6 +164,7 @@ i2c11: &scb11 {
 		pinctrl-0 = <&p7_5_pwm0_25_line_out>;
 		pinctrl-names = "default";
 		clocks = <&peri0_group0_16bit_0>;
+		zephyr,disabling-power-states = <&deepsleep>;
 		status = "okay";
 	};
 };
@@ -170,6 +177,7 @@ i2c11: &scb11 {
 		pinctrl-0 = <&p7_6_pwm0_26_line_out>;
 		pinctrl-names = "default";
 		clocks = <&peri0_group0_16bit_0>;
+		zephyr,disabling-power-states = <&deepsleep>;
 		status = "okay";
 	};
 };
@@ -182,12 +190,14 @@ i2c11: &scb11 {
 		pinctrl-0 = <&p7_7_pwm0_27_line_out>;
 		pinctrl-names = "default";
 		clocks = <&peri0_group0_16bit_0>;
+		zephyr,disabling-power-states = <&deepsleep>;
 		status = "okay";
 	};
 };
 
 &dma1 {
 	status = "okay";
+	zephyr,disabling-power-states = <&deepsleep>;
 };
 
 &gpio_prt7 {
@@ -227,6 +237,10 @@ i2c11: &scb11 {
 };
 
 &eco {
+	status = "okay";
+};
+
+&wco {
 	status = "okay";
 };
 
@@ -319,6 +333,10 @@ i2c11: &scb11 {
 };
 
 &clk_mem {
+	status = "okay";
+};
+
+&clk_lf {
 	status = "okay";
 };
 

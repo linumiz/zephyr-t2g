@@ -63,6 +63,7 @@
 can0: &can0_1 {
 	status = "okay";
 	clocks = <&peri0_group1_16bit_0>;
+	zephyr,disabling-power-states = <&deepsleep>;
 	frequency = <40000000>;
 	pinctrl-0 = <&p5_3_can0_1_rx &p5_2_can0_1_tx>;
 	phys = <&transceiver0>;
@@ -87,6 +88,7 @@ can0: &can0_1 {
 
 &eth0 {
 	status = "okay";
+	zephyr,disabling-power-states = <&deepsleep>;
 	pinctrl-0 = <&p13_2_eth_txd_0 &p13_3_eth_txd_1 &p13_6_eth_txd_2 &p13_7_eth_txd_3
 		     &p13_4_eth_txd_clk &p14_0_eth_tx_ctl &p14_2_eth_rxd_clk
 		     &p14_3_eth_rxd_0 &p14_4_eth_rxd_1 &p14_5_eth_rxd_2
@@ -119,5 +121,9 @@ can0: &can0_1 {
 };
 
 &gpio_prt14 {
+	status = "okay";
+};
+
+&mcwdt1 {
 	status = "okay";
 };
