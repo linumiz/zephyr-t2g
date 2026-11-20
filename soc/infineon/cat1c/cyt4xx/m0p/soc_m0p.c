@@ -19,6 +19,7 @@
 #include <cy_wdt.h>
 #include <cy_sysclk.h>
 #include <cy_sysint.h>
+#include <cy_syspm.h>
 
 #define M7_0_FREQ DT_PROP(DT_NODELABEL(m7_0), clock_frequency)
 #define M7_1_FREQ DT_PROP(DT_NODELABEL(m7_1), clock_frequency)
@@ -81,6 +82,10 @@ void soc_prep_hook(void)
 
 void soc_late_init_hook(void)
 {
+	if (Cy_SysPm_IoIsFrozen()) {
+		Cy_SysPm_IoUnfreeze();
+	}
+
 #if CONFIG_SOC_CYT4XX_START_M7_0
 	Cy_SysEnableCM7(CORE_CM7_0, DT_REG_ADDR(DT_NODELABEL(m7_0_partition)));
 #endif

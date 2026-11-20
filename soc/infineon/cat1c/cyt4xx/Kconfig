@@ -8,6 +8,7 @@ if SOC_SERIES_CYT4XX
 
 config SOC_SERIES_CYT4XX
 	select HAS_PM
+	select HAS_POWEROFF
 
 rsource "*/Kconfig"
 
