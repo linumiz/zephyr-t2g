@@ -17,10 +17,18 @@
 #define IFX_OSC_IMO 0
 #define IFX_OSC_EXT 1
 #define IFX_OSC_ECO 2
+#define IFX_OSC_WCO 0x111
 
 /* ECO configure params */
 #define IFX_ECO_ENABLETIMEOUT 1000  /* 1 ms */
 #define IFX_PLL_ENABLETIMEOUT 10000 /* 10 ms */
+#define IFX_WCO_ENABLETIMEOUT 1000000 /* 1 s */
+
+#if DT_NODE_HAS_STATUS_OKAY(DT_NODELABEL(clk_lf))
+BUILD_ASSERT(DT_SAME_NODE(DT_CLOCKS_CTLR(DT_NODELABEL(clk_lf)), DT_NODELABEL(wco)) &&
+		     DT_NODE_HAS_STATUS_OKAY(DT_NODELABEL(wco)),
+	     "clk_lf supports only the enabled WCO as its source");
+#endif
 
 #define IFX_NUM_PLL    DT_CHILD_NUM_STATUS_OKAY(DT_PATH(clocks, pll))
 #define IFX_NUM_HF_CLK DT_CHILD_NUM_STATUS_OKAY(DT_PATH(clocks, rootclocks))
@@ -90,7 +98,7 @@ static inline int ifx_configure_eco(const struct device *dev)
 	return 0;
 };
 
-static inline int ifx_configure_oscillators(const struct device *dev, uint8_t osc)
+static inline int ifx_configure_oscillators(const struct device *dev, uint16_t osc)
 {
 	switch (osc) {
 	case IFX_OSC_ECO:
@@ -100,6 +108,13 @@ static inline int ifx_configure_oscillators(const struct device *dev, uint8_t os
 		Cy_SysClk_EcoSetFrequency(DT_PROP(DT_NODELABEL(eco), clock_frequency));
 		return 0;
 #endif
+	case IFX_OSC_WCO:
+#if defined(CONFIG_CPU_CORTEX_M0PLUS)
+		if (Cy_SysClk_WcoEnable(IFX_WCO_ENABLETIMEOUT) != CY_SYSCLK_SUCCESS) {
+			return -ETIMEDOUT;
+		}
+#endif
+		return 0;
 	default:
 		return -EINVAL;
 	}
@@ -215,6 +230,10 @@ static int ifx_clk_init(const struct device *dev)
 	if (ret != 0) {
 		return ret;
 	}
+
+#if DT_NODE_HAS_STATUS_OKAY(DT_NODELABEL(clk_lf))
+	Cy_SysClk_ClkLfSetSource(CY_SYSCLK_CLKLF_IN_WCO);
+#endif
 #endif
 
 	return 0;
