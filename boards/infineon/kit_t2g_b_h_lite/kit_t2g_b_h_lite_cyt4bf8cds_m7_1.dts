@@ -33,3 +33,7 @@
 &flash_controller {
 	status = "okay";
 };
+
+&mcwdt2 {
+	status = "okay";
+};

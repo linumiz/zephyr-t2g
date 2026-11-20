@@ -41,3 +41,7 @@
 	/delete-node/ interrupt-controller@1;
 	/delete-node/ interrupt-controller@2;
 };
+
+&mcwdt0 {
+	status = "okay";
+};

@@ -123,6 +123,7 @@ uart0: &scb0 {
 	dmas = <&dma1 16>, <&dma1 17>;
 	dma-names = "tx", "rx";
 	clocks = <&peri0_group1_8bit_0>;
+	zephyr,disabling-power-states = <&deepsleep>;
 
 	/* UART pins */
 	pinctrl-0 = <&p0_1_scb0_uart_tx &p0_0_scb0_uart_rx
@@ -136,6 +137,7 @@ uart2: &scb2 {
 	dmas = <&dma1 20>, <&dma1 21>;
 	dma-names = "tx", "rx";
 	clocks = <&peri0_group1_8bit_1>;
+	zephyr,disabling-power-states = <&deepsleep>;
 
 	/* UART pins */
 	pinctrl-0 = <&p14_1_scb2_uart_tx &p14_0_scb2_uart_rx>;
@@ -147,6 +149,7 @@ spi1: &scb3 {
 	#size-cells = <0>;
 	compatible = "infineon,spi";
 	clocks = <&peri0_group1_16bit_3>;
+	zephyr,disabling-power-states = <&deepsleep>;
 
 	/* SPI pins */
 	pinctrl-0 = <&p13_0_scb3_spi_m_miso &p13_1_scb3_spi_m_mosi &p13_2_scb3_spi_m_clk>;
@@ -162,6 +165,7 @@ i2c2: &scb4 {
         #address-cells = <1>;
         #size-cells = <0>;
         clocks = <&peri0_group1_8bit_2>;
+	zephyr,disabling-power-states = <&deepsleep>;
         /* I2C pins */
         pinctrl-0 = <&p6_1_scb4_i2c_sda &p6_2_scb4_i2c_scl>;
         pinctrl-names = "default";
@@ -172,6 +176,7 @@ i2c2: &scb4 {
         #address-cells = <1>;
         #size-cells = <0>;
         clocks = <&peri0_group1_8bit_3>;
+	zephyr,disabling-power-states = <&deepsleep>;
         clock-frequency = <26670000>;
         status = "okay";
 
@@ -180,6 +185,7 @@ i2c2: &scb4 {
 can0: &can0_2 {
         status = "okay";
         clocks = <&peri0_group1_16bit_0>;
+	zephyr,disabling-power-states = <&deepsleep>;
         frequency = <40000000>;
         pinctrl-0 = <&p12_0_can0_2_tx &p12_1_can0_2_rx>;
         pinctrl-names = "default";
@@ -197,6 +203,7 @@ can0: &can0_2 {
 		pinctrl-0 = <&p5_0_pwm3_9_line_out>;
 		pinctrl-names = "default";
 		clocks = <&peri0_group1_16bit_1>;
+		zephyr,disabling-power-states = <&deepsleep>;
 		status = "okay";
 	};
 };
@@ -209,6 +216,7 @@ can0: &can0_2 {
 		pinctrl-0 = <&p5_1_pwm3_10_line_out>;
 		pinctrl-names = "default";
 		clocks = <&peri0_group1_16bit_1>;
+		zephyr,disabling-power-states = <&deepsleep>;
 		status = "okay";
 	};
 };
@@ -221,12 +229,14 @@ can0: &can0_2 {
 		pinctrl-0 = <&p5_2_pwm3_11_line_out>;
 		pinctrl-names = "default";
 		clocks = <&peri0_group1_16bit_1>;
+		zephyr,disabling-power-states = <&deepsleep>;
 		status = "okay";
 	};
 };
 
 &dma1 {
 	status = "okay";
+	zephyr,disabling-power-states = <&deepsleep>;
 };
 
 &gpio_prt5 {
@@ -247,6 +257,10 @@ can0: &can0_2 {
 
 &eco {
         status = "okay";
+};
+
+&wco {
+	status = "okay";
 };
 
 &pll0 {
@@ -310,6 +324,10 @@ can0: &can0_2 {
 };
 
 &clk_mem {
+	status = "okay";
+};
+
+&clk_lf {
 	status = "okay";
 };
 

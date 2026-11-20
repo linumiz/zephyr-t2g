@@ -66,3 +66,7 @@
 		status = "okay";
 	};
 };
+
+&mcwdt1 {
+	status = "okay";
+};
