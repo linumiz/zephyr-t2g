@@ -20,6 +20,7 @@
 			compatible = "arm,cortex-m0+";
 			reg = <0>;
 			clock-frequency = <100000000>;
+			cpu-power-states = <&deepsleep>;
 		};
 
 		m7_0: cpu@1 {
@@ -27,6 +28,7 @@
 			compatible = "arm,cortex-m7";
 			reg = <1>;
 			clock-frequency = <350000000>;
+			cpu-power-states = <&deepsleep>;
 			status = "disabled";
 		};
 
@@ -35,8 +37,23 @@
 			compatible = "arm,cortex-m7";
 			reg = <2>;
 			clock-frequency = <350000000>;
+			cpu-power-states = <&deepsleep>;
 			status = "disabled";
 		};
+
+		power-states {
+			deepsleep: deepsleep {
+				compatible = "zephyr,power-state";
+				power-state-name = "suspend-to-idle";
+				min-residency-us = <5000>;
+				exit-latency-us = <2000>;
+			};
+		};
+	};
+
+	hibernate_wakeup: hibernate-wakeup {
+		compatible = "infineon,hibernate-wakeup";
+		status = "disabled";
 	};
 
 	soc {
@@ -164,6 +181,30 @@
 				     <6 0>,
 				     <7 0>;
 			#mbox-cells = <1>;
+			status = "disabled";
+		};
+
+		mcwdt0: mcwdt@40268000 {
+			compatible = "infineon,lp-timer";
+			reg = <0x40268000 0x100>;
+			interrupt-parent = <&intmux_ch6>;
+			interrupts = <13 0>;
+			status = "disabled";
+		};
+
+		mcwdt1: mcwdt@40268100 {
+			compatible = "infineon,lp-timer";
+			reg = <0x40268100 0x100>;
+			interrupt-parent = <&intmux_ch6>;
+			interrupts = <14 0>;
+			status = "disabled";
+		};
+
+		mcwdt2: mcwdt@40268200 {
+			compatible = "infineon,lp-timer";
+			reg = <0x40268200 0x100>;
+			interrupt-parent = <&intmux_ch6>;
+			interrupts = <15 0>;
 			status = "disabled";
 		};
 

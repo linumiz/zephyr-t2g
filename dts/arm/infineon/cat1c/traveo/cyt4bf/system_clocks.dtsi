@@ -201,6 +201,13 @@
 		};
 
 		derived_clocks {
+			clk_lf: clk_lf {
+				compatible = "fixed-factor-clock";
+				clocks = <&wco>;
+				#clock-cells = <0>;
+				status = "disabled";
+			};
+
 			clk_mem: clk_mem {
 				compatible = "fixed-factor-clock";
 				clocks = <&clk_hf0>;

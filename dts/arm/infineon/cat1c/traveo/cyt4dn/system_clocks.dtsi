@@ -32,6 +32,14 @@
 				eco-drive-level-uw = <100>;
 				status = "disabled";
 			};
+
+			wco: wco@111 {
+				compatible = "infineon,clk-osc";
+				reg = <0x111>;
+				#clock-cells = <0>;
+				clock-frequency = <32768>;
+				status = "disabled";
+			};
 		};
 
 		pll {
@@ -261,6 +269,13 @@
 		};
 
 		derived_clocks {
+			clk_lf: clk_lf {
+				compatible = "fixed-factor-clock";
+				clocks = <&wco>;
+				#clock-cells = <0>;
+				status = "disabled";
+			};
+
 			clk_mem: clk_mem {
 				compatible = "fixed-factor-clock";
 				clocks = <&clk_hf0>;
