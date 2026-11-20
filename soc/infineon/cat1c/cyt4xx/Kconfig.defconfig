@@ -89,4 +89,20 @@ config CLOCK_CONTROL
 config ARM_MPU
 	default y
 
+config INFINEON_LP_TIMER_PDL
+	default n
+
+choice SYSTEM_TIMER_LPM_COMPANION
+	default SYSTEM_TIMER_LPM_COMPANION_HOOKS if PM && DT_HAS_INFINEON_LP_TIMER_ENABLED
+endchoice
+
+config SYSTEM_TIMER_RESET_BY_LPM
+	default y if PM
+
+config PM_POLICY_DEVICE_CONSTRAINTS
+	default y if PM
+
+config IDLE_STACK_SIZE
+	default 512 if PM
+
 endif # SOC_SERIES_CYT4XX

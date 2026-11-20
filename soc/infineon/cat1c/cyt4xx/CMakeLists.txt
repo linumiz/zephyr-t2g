@@ -15,6 +15,8 @@ if(CONFIG_CPU_CORTEX_M7)
 endif()
 
 zephyr_sources(soc_vector_table.c)
+zephyr_sources_ifdef(CONFIG_PM power.c)
+zephyr_sources_ifdef(CONFIG_SOC_CYT4XX_LPM_TIMER lpm_timer.c)
 
 zephyr_linker_sources(ROM_START SORT_KEY 0x0vectors ld/vector_table.ld)
 

@@ -6,6 +6,29 @@
 
 if SOC_SERIES_CYT4XX
 
+config SOC_SERIES_CYT4XX
+	select HAS_PM
+
 rsource "*/Kconfig"
+
+config SOC_CYT4XX_PM_IPC_LOCK
+	int "IPC channel used as the power management lock"
+	depends on PM
+	range 6 7
+	default 7
+	help
+	  IPC channel whose ACQUIRE/RELEASE registers serialize the power
+	  management steps that change system-wide clocks across the CPUs.
+	  Every image on the device must use the same channel, and no other
+	  software may use it, including an mbox channel with the same number.
+
+config SOC_CYT4XX_LPM_TIMER
+	bool
+	default y if SYSTEM_TIMER_LPM_COMPANION_HOOKS
+	depends on DT_HAS_INFINEON_LP_TIMER_ENABLED
+	help
+	  Use this core's MCWDT, clocked by CLK_LF, as the SysTick low-power
+	  companion. It wakes the core from DeepSleep and reports the time
+	  spent there. CLK_LF is calibrated against the ECO at boot.
 
 endif
