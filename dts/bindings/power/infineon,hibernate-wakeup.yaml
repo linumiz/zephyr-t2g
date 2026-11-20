@@ -10,7 +10,10 @@ description: |
   device from the hibernate (and, where supported, hibernate-RAM) power modes.
   This binding describes the hibernate wakeup sources:
 
-    PIN0, PIN1, LPCOMP0, LPCOMP1, WDT, RTC alarm
+    PIN0..PIN9, LPCOMP0, LPCOMP1, WDT, RTC alarm
+
+  The number of dedicated wake pins differs per device; most devices have only
+  PIN0 and PIN1.
 
   The pin-to-pad mapping is fixed in silicon and differs per device; consult
   the SoC datasheet or the SoC devicetree for the mapping.  A device enables
@@ -48,6 +51,86 @@ properties:
       Enable dedicated wake PIN1 as a hibernate wakeup source.  The physical pad
       is device-specific (see the SoC devicetree/datasheet).  Set to "low" to
       wake on a low logic level, "high" for a high level.  Omit to disable PIN1.
+
+  wakeup-pin2-trigger:
+    type: string
+    enum:
+      - "low"
+      - "high"
+    description: |
+      Enable dedicated wake PIN2 as a hibernate wakeup source, on devices that
+      have it.  Set to "low" to wake on a low logic level, "high" for a high
+      level.  Omit to disable PIN2.
+
+  wakeup-pin3-trigger:
+    type: string
+    enum:
+      - "low"
+      - "high"
+    description: |
+      Enable dedicated wake PIN3 as a hibernate wakeup source, on devices that
+      have it.  Set to "low" to wake on a low logic level, "high" for a high
+      level.  Omit to disable PIN3.
+
+  wakeup-pin4-trigger:
+    type: string
+    enum:
+      - "low"
+      - "high"
+    description: |
+      Enable dedicated wake PIN4 as a hibernate wakeup source, on devices that
+      have it.  Set to "low" to wake on a low logic level, "high" for a high
+      level.  Omit to disable PIN4.
+
+  wakeup-pin5-trigger:
+    type: string
+    enum:
+      - "low"
+      - "high"
+    description: |
+      Enable dedicated wake PIN5 as a hibernate wakeup source, on devices that
+      have it.  Set to "low" to wake on a low logic level, "high" for a high
+      level.  Omit to disable PIN5.
+
+  wakeup-pin6-trigger:
+    type: string
+    enum:
+      - "low"
+      - "high"
+    description: |
+      Enable dedicated wake PIN6 as a hibernate wakeup source, on devices that
+      have it.  Set to "low" to wake on a low logic level, "high" for a high
+      level.  Omit to disable PIN6.
+
+  wakeup-pin7-trigger:
+    type: string
+    enum:
+      - "low"
+      - "high"
+    description: |
+      Enable dedicated wake PIN7 as a hibernate wakeup source, on devices that
+      have it.  Set to "low" to wake on a low logic level, "high" for a high
+      level.  Omit to disable PIN7.
+
+  wakeup-pin8-trigger:
+    type: string
+    enum:
+      - "low"
+      - "high"
+    description: |
+      Enable dedicated wake PIN8 as a hibernate wakeup source, on devices that
+      have it.  Set to "low" to wake on a low logic level, "high" for a high
+      level.  Omit to disable PIN8.
+
+  wakeup-pin9-trigger:
+    type: string
+    enum:
+      - "low"
+      - "high"
+    description: |
+      Enable dedicated wake PIN9 as a hibernate wakeup source, on devices that
+      have it.  Set to "low" to wake on a low logic level, "high" for a high
+      level.  Omit to disable PIN9.
 
   wakeup-lpcomp0-trigger:
     type: string
