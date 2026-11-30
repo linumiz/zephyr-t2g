@@ -43,7 +43,7 @@ i2c11: &scb11 {
        #address-cells = <1>;
        #size-cells = <0>;
 
-       pinctrl-0 = <&p0_4_scb11_i2c_scl &p0_5_scb11_i2c_sda>;
+       pinctrl-0 = <&p0_4_scb11_i2c_sda &p0_5_scb11_i2c_scl>;
        pinctrl-names = "default";
 
        clocks = <&clk_hf2>;
