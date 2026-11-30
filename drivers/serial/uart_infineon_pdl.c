@@ -157,6 +157,9 @@ struct ifx_cat1_uart_data {
 	 */
 	atomic_t pm_critical;
 #endif
+#if defined(CONFIG_PM_POLICY_DEVICE_CONSTRAINTS)
+	ATOMIC_DEFINE(power_locks, IFX_CAT1_UART_PM_REF_COUNT);
+#endif
 };
 
 /* Device config structure */
@@ -271,6 +274,31 @@ static inline void ifx_cat1_uart_pm_ref_put(const struct device *dev, enum ifx_c
 	ARG_UNUSED(block_power);
 }
 #endif /* CONFIG_PM_DEVICE_RUNTIME */
+
+#if defined(CONFIG_PM_POLICY_DEVICE_CONSTRAINTS) && \
+	(defined(CONFIG_UART_INTERRUPT_DRIVEN) || defined(CONFIG_UART_ASYNC_API))
+static void ifx_cat1_uart_power_lock(const struct device *dev, enum ifx_cat1_uart_pm_ref ref,
+					bool lock)
+{
+	struct ifx_cat1_uart_data *const data = dev->data;
+
+	if (lock) {
+		if (!atomic_test_and_set_bit(data->power_locks, ref)) {
+			pm_policy_device_power_lock_get(dev);
+		}
+	} else if (atomic_test_and_clear_bit(data->power_locks, ref)) {
+		pm_policy_device_power_lock_put(dev);
+	}
+}
+#else
+static inline void ifx_cat1_uart_power_lock(const struct device *dev,
+					       enum ifx_cat1_uart_pm_ref ref, bool lock)
+{
+	ARG_UNUSED(dev);
+	ARG_UNUSED(ref);
+	ARG_UNUSED(lock);
+}
+#endif
 
 static inline uint32_t convert_uart_parity_z_to_cy(uint32_t parity)
 {
@@ -717,6 +745,7 @@ static void ifx_cat1_uart_irq_tx_enable(const struct device *dev)
 {
 	/* get() is ISR-safe (may block only in thread context). */
 	(void)ifx_cat1_uart_pm_ref_get(dev, IFX_CAT1_UART_PM_REF_IRQ_TX, true);
+	ifx_cat1_uart_power_lock(dev, IFX_CAT1_UART_PM_REF_IRQ_TX, true);
 	ifx_cat1_uart_enable_event(dev, (uint32_t)CY_SCB_UART_TRANSMIT_EMTPY, 1);
 }
 
@@ -725,6 +754,7 @@ static void ifx_cat1_uart_irq_tx_disable(const struct device *dev)
 	ifx_cat1_uart_enable_event(dev, (uint32_t)CY_SCB_UART_TRANSMIT_EMTPY, 0);
 	/* Safe from an ISR callback: async put is used. */
 	ifx_cat1_uart_pm_ref_put(dev, IFX_CAT1_UART_PM_REF_IRQ_TX, true);
+	ifx_cat1_uart_power_lock(dev, IFX_CAT1_UART_PM_REF_IRQ_TX, false);
 }
 
 /* Check if UART TX buffer can accept a new char */
@@ -750,6 +780,7 @@ static void ifx_cat1_uart_irq_rx_enable(const struct device *dev)
 {
 	/* get() is ISR-safe (may block only in thread context). */
 	(void)ifx_cat1_uart_pm_ref_get(dev, IFX_CAT1_UART_PM_REF_IRQ_RX, false);
+	ifx_cat1_uart_power_lock(dev, IFX_CAT1_UART_PM_REF_IRQ_RX, true);
 	ifx_cat1_uart_enable_event(dev, (uint32_t)CY_SCB_UART_RECEIVE_NOT_EMTPY, 1);
 }
 
@@ -758,6 +789,7 @@ static void ifx_cat1_uart_irq_rx_disable(const struct device *dev)
 	ifx_cat1_uart_enable_event(dev, (uint32_t)CY_SCB_UART_RECEIVE_NOT_EMTPY, 0);
 	/* Safe from an ISR callback: async put is used. */
 	ifx_cat1_uart_pm_ref_put(dev, IFX_CAT1_UART_PM_REF_IRQ_RX, false);
+	ifx_cat1_uart_power_lock(dev, IFX_CAT1_UART_PM_REF_IRQ_RX, false);
 }
 
 /* Check if UART RX buffer has a received char */
@@ -1239,6 +1271,8 @@ static int ifx_cat1_uart_async_rx_enable(const struct device *dev, uint8_t *rx_d
 	/* Ref for the whole RX session; get() may sleep, take before irq_lock. */
 	bool pm_held = ifx_cat1_uart_pm_ref_get(dev, IFX_CAT1_UART_PM_REF_ASYNC_RX, false);
 
+	ifx_cat1_uart_power_lock(dev, IFX_CAT1_UART_PM_REF_ASYNC_RX, true);
+
 	unsigned int key = irq_lock();
 
 	if (dma_rx->buf_len != 0) {
@@ -1279,6 +1313,9 @@ unlock:
 		/* RX never started; drop only a ref we took. */
 		ifx_cat1_uart_pm_ref_put(dev, IFX_CAT1_UART_PM_REF_ASYNC_RX, false);
 	}
+	if (err != 0) {
+		ifx_cat1_uart_power_lock(dev, IFX_CAT1_UART_PM_REF_ASYNC_RX, false);
+	}
 	return err;
 }
 
@@ -1311,6 +1348,7 @@ static void dma_callback_rx_rdy(const struct device *dma_dev, void *arg, uint32_
 			async_evt_rx_disabled(data);
 			/* RX ended; release from ISR via async put. */
 			ifx_cat1_uart_pm_ref_put(uart_dev, IFX_CAT1_UART_PM_REF_ASYNC_RX, false);
+			ifx_cat1_uart_power_lock(uart_dev, IFX_CAT1_UART_PM_REF_ASYNC_RX, false);
 			goto unlock;
 		}
 
@@ -1330,6 +1368,7 @@ static void dma_callback_rx_rdy(const struct device *dma_dev, void *arg, uint32_
 			async_evt_rx_release_buffer(data, NEXT_BUFFER);
 			async_evt_rx_disabled(data);
 			ifx_cat1_uart_pm_ref_put(uart_dev, IFX_CAT1_UART_PM_REF_ASYNC_RX, false);
+			ifx_cat1_uart_power_lock(uart_dev, IFX_CAT1_UART_PM_REF_ASYNC_RX, false);
 			goto unlock;
 		}
 
@@ -1349,6 +1388,7 @@ static void dma_callback_rx_rdy(const struct device *dma_dev, void *arg, uint32_
 		async_evt_rx_disabled(data);
 		/* RX ended; release from ISR via async put. */
 		ifx_cat1_uart_pm_ref_put(uart_dev, IFX_CAT1_UART_PM_REF_ASYNC_RX, false);
+		ifx_cat1_uart_power_lock(uart_dev, IFX_CAT1_UART_PM_REF_ASYNC_RX, false);
 		goto unlock;
 	}
 
@@ -1427,6 +1467,7 @@ static int ifx_cat1_uart_async_rx_disable(const struct device *dev)
 
 	/* RX ended; release outside the irq_lock (thread context). */
 	ifx_cat1_uart_pm_ref_put(dev, IFX_CAT1_UART_PM_REF_ASYNC_RX, false);
+	ifx_cat1_uart_power_lock(dev, IFX_CAT1_UART_PM_REF_ASYNC_RX, false);
 
 	return 0;
 }
