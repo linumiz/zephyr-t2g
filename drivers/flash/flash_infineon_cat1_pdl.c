@@ -45,6 +45,15 @@ static inline bool is_work_flash_region(uint32_t base)
 	       ((base >= CY_WFLASH_SM_SBM_TOP) && (base < CY_WFLASH_SM_SBM_END));
 }
 
+static inline void ifx_flash_write_enable(uint32_t base)
+{
+	if (is_main_flash_region(base)) {
+		Cy_Flashc_MainWriteEnable();
+	} else if (is_work_flash_region(base)) {
+		Cy_Flashc_WorkWriteEnable();
+	}
+}
+
 static void ifx_cache_invalidate(uint32_t addr, size_t len)
 {
 	FLASHC_FLASH_CMD = _VAL2FLD(FLASHC_FLASH_CMD_INV, 1U);
@@ -153,6 +162,10 @@ static int ifx_cat1_flash_write(const struct device *dev, off_t offset,
 
 	k_mutex_lock(&dev_data->lock, K_FOREVER);
 
+	if (IS_ENABLED(CONFIG_PM)) {
+		ifx_flash_write_enable(cfg->base_addr);
+	}
+
 	while (len > 0) {
 		memcpy(prog_buf, src, cfg->write_block_size);
 
@@ -222,6 +235,10 @@ static int ifx_cat1_flash_erase(const struct device *dev, off_t offset,
 
 	k_mutex_lock(&dev_data->lock, K_FOREVER);
 
+	if (IS_ENABLED(CONFIG_PM)) {
+		ifx_flash_write_enable(cfg->base_addr);
+	}
+
 	while (size > 0) {
 		st = Cy_Flash_EraseSector(addr);
 		if (st != CY_FLASH_DRV_SUCCESS) {
@@ -273,11 +290,7 @@ static int ifx_cat1_flash_init(const struct device *dev)
 
 	k_mutex_init(&dev_data->lock);
 
-	if (is_main_flash_region(cfg->base_addr)) {
-		Cy_Flashc_MainWriteEnable();
-	} else if (is_work_flash_region(cfg->base_addr)) {
-		Cy_Flashc_WorkWriteEnable();
-	}
+	ifx_flash_write_enable(cfg->base_addr);
 
 	return 0;
 }
