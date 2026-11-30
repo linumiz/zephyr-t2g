@@ -13,6 +13,7 @@
 #include <zephyr/drivers/clock_control.h>
 #include <zephyr/drivers/clock_control/clock_control_ifx.h>
 #include <zephyr/logging/log.h>
+#include <zephyr/pm/policy.h>
 
 LOG_MODULE_REGISTER(sar_infineon_cat1, CONFIG_ADC_LOG_LEVEL);
 
@@ -167,6 +168,11 @@ static int ifx_cat1_sar_channel_setup(const struct device *dev,
 	if (status != CY_SAR2_SUCCESS) {
 		ret = -EIO;
 	} else {
+#if defined(CONFIG_PM_POLICY_DEVICE_CONSTRAINTS)
+		if (data->configured_channels == 0U) {
+			pm_policy_device_power_lock_get(dev);
+		}
+#endif
 		data->configured_channels |= BIT(channel_id);
 	}
 	adc_context_release(&data->ctx, 0);
