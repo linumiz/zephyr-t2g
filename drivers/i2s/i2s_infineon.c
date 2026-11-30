@@ -16,6 +16,7 @@
 #include <zephyr/dt-bindings/clock/ifx_clock_source_common.h>
 #include <zephyr/irq.h>
 #include <zephyr/drivers/dma.h>
+#include <zephyr/pm/policy.h>
 
 #include <infineon_kconfig.h>
 #include <cy_tdm.h>
@@ -89,9 +90,34 @@ struct ifx_i2s_data {
 	uint8_t clock_peri_group;
 #endif
 	bool tx_waiting_to_start;
+#if defined(CONFIG_PM_POLICY_DEVICE_CONSTRAINTS)
+	atomic_t power_locks;
+#endif
 };
 
 /* This function is executed in the interrupt context */
+#if defined(CONFIG_PM_POLICY_DEVICE_CONSTRAINTS)
+static void ifx_i2s_power_lock(const struct device *dev, enum i2s_dir dir, bool lock)
+{
+	struct ifx_i2s_data *data = dev->data;
+
+	if (lock) {
+		if (!atomic_test_and_set_bit(&data->power_locks, dir)) {
+			pm_policy_device_power_lock_get(dev);
+		}
+	} else if (atomic_test_and_clear_bit(&data->power_locks, dir)) {
+		pm_policy_device_power_lock_put(dev);
+	}
+}
+#else
+static inline void ifx_i2s_power_lock(const struct device *dev, enum i2s_dir dir, bool lock)
+{
+	ARG_UNUSED(dev);
+	ARG_UNUSED(dir);
+	ARG_UNUSED(lock);
+}
+#endif
+
 static void dma_tx_callback(const struct device *dma_dev, void *arg, uint32_t channel, int status)
 {
 	struct device *dev = (struct device *)arg;
@@ -408,6 +434,8 @@ static void i2s_tx_stream_disable(const struct device *dev, bool drop)
 			k_mem_slab_free(stream->cfg.mem_slab, queue_element.buffer);
 		}
 	}
+
+	ifx_i2s_power_lock(dev, I2S_DIR_TX, false);
 }
 
 static void i2s_rx_stream_disable(const struct device *dev, bool drop)
@@ -440,6 +468,8 @@ static void i2s_rx_stream_disable(const struct device *dev, bool drop)
 			(void)Cy_AudioTDM_ReadRxData(tdm_rx);
 		}
 	}
+
+	ifx_i2s_power_lock(dev, I2S_DIR_RX, false);
 }
 
 static int configure_i2s_clock(const struct device *dev, enum i2s_dir dir)
@@ -819,6 +849,7 @@ static int ifx_i2s_trigger(const struct device *dev, enum i2s_dir dir, enum i2s_
 		}
 
 		stream->state = I2S_STATE_RUNNING;
+		ifx_i2s_power_lock(dev, dir, true);
 		break;
 
 	case I2S_TRIGGER_STOP:
