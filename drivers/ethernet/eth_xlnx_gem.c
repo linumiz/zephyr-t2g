@@ -43,6 +43,7 @@
 #define LOG_MODULE_NAME eth_xlnx_gem
 #define LOG_LEVEL CONFIG_ETHERNET_LOG_LEVEL
 #include <zephyr/logging/log.h>
+#include <zephyr/pm/policy.h>
 LOG_MODULE_REGISTER(LOG_MODULE_NAME);
 
 #if CONFIG_QEMU_TARGET ||\
@@ -840,6 +841,9 @@ static int eth_xlnx_gem_start_device(const struct device *dev,
 		return 0;
 	}
 	dev_data->started = true;
+#if defined(CONFIG_PM_POLICY_DEVICE_CONSTRAINTS)
+	pm_policy_device_power_lock_get(dev);
+#endif
 
 	/* Disable & clear all the MAC interrupts */
 	sys_write32(ETH_XLNX_GEM_IXR_ALL_MASK,
@@ -884,6 +888,9 @@ static int eth_xlnx_gem_stop_device(const struct device *dev,
 		return 0;
 	}
 	dev_data->started = false;
+#if defined(CONFIG_PM_POLICY_DEVICE_CONSTRAINTS)
+	pm_policy_device_power_lock_put(dev);
+#endif
 
 	/* RX and TX disable */
 	reg_val  = sys_read32(DEVICE_MMIO_NAMED_GET(dev, mac) + ETH_XLNX_GEM_NWCTRL_OFFSET);
