@@ -22,6 +22,7 @@
 #include <zephyr/cache.h>
 #include <zephyr/pm/device.h>
 #include <zephyr/pm/pm.h>
+#include <zephyr/pm/policy.h>
 
 #include <cy_pdl.h>
 #include <soc.h>
@@ -38,6 +39,7 @@ struct ifx_cat1_dma_channel {
 	uint32_t complete_callback_en: 1;
 	uint32_t error_callback_dis: 1;
 	uint32_t sw_triggered: 1;
+	uint32_t power_locked: 1;
 
 	cy_stc_dma_descriptor_t descr[DESCRIPTOR_COUNT];
 	IRQn_Type irq;
@@ -299,6 +301,32 @@ static int ifx_cat1_dma_config(const struct device *dev, uint32_t channel,
 	return 0;
 }
 
+#if defined(CONFIG_PM_POLICY_DEVICE_CONSTRAINTS)
+static void ifx_cat1_dma_power_lock(const struct device *dev, uint32_t channel, bool lock)
+{
+	struct ifx_cat1_dma_data *data = dev->data;
+	struct ifx_cat1_dma_channel *ch = &data->channels[channel];
+	unsigned int key = irq_lock();
+
+	if (lock && (ch->power_locked == 0U)) {
+		ch->power_locked = 1U;
+		pm_policy_device_power_lock_get(dev);
+	} else if (!lock && (ch->power_locked != 0U)) {
+		ch->power_locked = 0U;
+		pm_policy_device_power_lock_put(dev);
+	}
+
+	irq_unlock(key);
+}
+#else
+static inline void ifx_cat1_dma_power_lock(const struct device *dev, uint32_t channel, bool lock)
+{
+	ARG_UNUSED(dev);
+	ARG_UNUSED(channel);
+	ARG_UNUSED(lock);
+}
+#endif
+
 static int ifx_cat1_dma_start(const struct device *dev, uint32_t channel)
 {
 	const struct ifx_cat1_dma_config *const cfg = dev->config;
@@ -314,6 +342,8 @@ static int ifx_cat1_dma_start(const struct device *dev, uint32_t channel)
 #if defined(CONFIG_CPU_HAS_DCACHE) && defined(__DCACHE_PRESENT) && __DCACHE_PRESENT
 	sys_cache_data_flush_and_invd_all();
 #endif
+
+	ifx_cat1_dma_power_lock(dev, channel, true);
 
 	/* Enable DMA channel */
 	Cy_DMA_Channel_Enable(cfg->regs, channel);
@@ -334,6 +364,8 @@ static int ifx_cat1_dma_stop(const struct device *dev, uint32_t channel)
 
 	/* Disable DMA channel */
 	Cy_DMA_Channel_Disable(cfg->regs, channel);
+
+	ifx_cat1_dma_power_lock(dev, channel, false);
 
 	return 0;
 }
@@ -364,6 +396,8 @@ int ifx_cat1_dma_reload(const struct device *dev, uint32_t channel, uint32_t src
 #ifdef CONFIG_CPU_HAS_DCACHE
 	sys_cache_data_flush_and_invd_range((void *)src, size);
 #endif
+
+	ifx_cat1_dma_power_lock(dev, channel, true);
 
 	/* Initialize channel */
 	Cy_DMA_Channel_Enable(cfg->regs, channel);
@@ -587,6 +621,11 @@ static void ifx_cat1_dma_isr(struct ifx_cat1_dma_irq_context *irq_context)
 
 	/* Clear all interrupts */
 	Cy_DMA_Channel_ClearInterrupt(cfg->regs, channel);
+
+	if (IS_ENABLED(CONFIG_PM_POLICY_DEVICE_CONSTRAINTS) &&
+	    ((status != 0) || !Cy_DMA_Channel_IsEnabled(cfg->regs, channel))) {
+		ifx_cat1_dma_power_lock(irq_context->dev, channel, false);
+	}
 
 	/* return if callback is not registered */
 	if (callback == NULL) {
