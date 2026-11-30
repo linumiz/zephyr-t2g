@@ -13,6 +13,7 @@
 #include <zephyr/drivers/counter.h>
 #include <zephyr/drivers/pinctrl.h>
 #include <zephyr/pm/device.h>
+#include <zephyr/pm/policy.h>
 #include <infineon_kconfig.h>
 #include <zephyr/drivers/timer/ifx_tcpwm.h>
 #include <zephyr/dt-bindings/pinctrl/ifx_cat1-pinctrl.h>
@@ -68,6 +69,9 @@ struct ifx_tcpwm_counter_data {
 	 */
 	bool was_running;
 #endif /* CONFIG_PM_DEVICE */
+#if defined(CONFIG_PM_POLICY_DEVICE_CONSTRAINTS)
+	atomic_t power_locked;
+#endif
 };
 
 static const cy_stc_tcpwm_counter_config_t counter_default_config = {
@@ -248,6 +252,16 @@ static int ifx_tcpwm_counter_start(const struct device *dev)
 	}
 #endif /* CONFIG_PM_DEVICE */
 
+#if defined(CONFIG_PM_POLICY_DEVICE_CONSTRAINTS)
+	{
+		struct ifx_tcpwm_counter_data *const data = dev->data;
+
+		if (atomic_set(&data->power_locked, 1) == 0) {
+			pm_policy_device_power_lock_get(dev);
+		}
+	}
+#endif
+
 	return 0;
 }
 
@@ -266,6 +280,16 @@ static int ifx_tcpwm_counter_stop(const struct device *dev)
 		data->was_running = false;
 	}
 #endif /* CONFIG_PM_DEVICE */
+
+#if defined(CONFIG_PM_POLICY_DEVICE_CONSTRAINTS)
+	{
+		struct ifx_tcpwm_counter_data *const data = dev->data;
+
+		if (atomic_set(&data->power_locked, 0) == 1) {
+			pm_policy_device_power_lock_put(dev);
+		}
+	}
+#endif
 
 	return 0;
 }
