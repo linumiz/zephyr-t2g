@@ -14,6 +14,7 @@
 #include <zephyr/drivers/pwm.h>
 #include <zephyr/drivers/pinctrl.h>
 #include <zephyr/pm/device.h>
+#include <zephyr/pm/policy.h>
 #include <soc.h>
 #include <infineon_kconfig.h>
 #include <zephyr/drivers/timer/ifx_tcpwm.h>
@@ -75,6 +76,9 @@ struct ifx_tcpwm_pwm_data {
 	sys_slist_t event_callbacks;
 	struct k_spinlock lock;
 #endif /* CONFIG_PWM_EVENT */
+#if defined(CONFIG_PM_POLICY_DEVICE_CONSTRAINTS)
+	bool power_locked;
+#endif
 };
 
 static int ifx_tcpwm_pwm_init(const struct device *dev)
@@ -131,9 +135,9 @@ static int ifx_tcpwm_pwm_set_cycles(const struct device *dev, uint32_t channel,
 	ARG_UNUSED(channel);
 
 	const struct ifx_tcpwm_pwm_config *config = dev->config;
-#ifdef CONFIG_PM_DEVICE
+#if defined(CONFIG_PM_DEVICE) || defined(CONFIG_PM_POLICY_DEVICE_CONSTRAINTS)
 	struct ifx_tcpwm_pwm_data *const data = dev->data;
-#endif /* CONFIG_PM_DEVICE */
+#endif
 	uint32_t pwm_status;
 	uint32_t ctrl_temp;
 
@@ -204,6 +208,16 @@ static int ifx_tcpwm_pwm_set_cycles(const struct device *dev, uint32_t channel,
 	data->last_flags = flags;
 	data->was_running = true;
 #endif /* CONFIG_PM_DEVICE */
+
+#if defined(CONFIG_PM_POLICY_DEVICE_CONSTRAINTS)
+	if ((period_cycles != 0U) && !data->power_locked) {
+		data->power_locked = true;
+		pm_policy_device_power_lock_get(dev);
+	} else if ((period_cycles == 0U) && data->power_locked) {
+		data->power_locked = false;
+		pm_policy_device_power_lock_put(dev);
+	}
+#endif
 
 	return 0;
 }
