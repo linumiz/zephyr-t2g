@@ -9,6 +9,7 @@
 #include <zephyr/drivers/pinctrl.h>
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
+#include <zephyr/pm/policy.h>
 #include <zephyr/irq.h>
 #include <zephyr/sys/util.h>
 
@@ -117,6 +118,34 @@ static int can_infineon_get_core_clock(const struct device *dev, uint32_t *rate)
 	return 0;
 }
 
+#if defined(CONFIG_PM_POLICY_DEVICE_CONSTRAINTS)
+static int can_infineon_start(const struct device *dev)
+{
+	struct can_mcan_data *mcan_data = dev->data;
+	bool was_started = mcan_data->common.started;
+	int err = can_mcan_start(dev);
+
+	if (!was_started && mcan_data->common.started) {
+		pm_policy_device_power_lock_get(dev);
+	}
+
+	return err;
+}
+
+static int can_infineon_stop(const struct device *dev)
+{
+	struct can_mcan_data *mcan_data = dev->data;
+	bool was_started = mcan_data->common.started;
+	int err = can_mcan_stop(dev);
+
+	if (was_started && !mcan_data->common.started) {
+		pm_policy_device_power_lock_put(dev);
+	}
+
+	return err;
+}
+#endif
+
 static int can_infineon_init(const struct device *dev)
 {
 	const struct can_mcan_config *mcan_cfg = dev->config;
@@ -190,8 +219,13 @@ static int can_infineon_init(const struct device *dev)
 
 static DEVICE_API(can, can_infineon_driver_api) = {
 	.get_capabilities = can_mcan_get_capabilities,
+#if defined(CONFIG_PM_POLICY_DEVICE_CONSTRAINTS)
+	.start = can_infineon_start,
+	.stop = can_infineon_stop,
+#else
 	.start = can_mcan_start,
 	.stop = can_mcan_stop,
+#endif
 	.set_mode = can_mcan_set_mode,
 	.set_timing = can_mcan_set_timing,
 	.send = can_mcan_send,
