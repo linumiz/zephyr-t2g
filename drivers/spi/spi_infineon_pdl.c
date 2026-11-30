@@ -21,6 +21,7 @@ LOG_MODULE_REGISTER(cat1_spi, CONFIG_SPI_LOG_LEVEL);
 #include <zephyr/drivers/clock_control/clock_control_ifx_cat1.h>
 #include <zephyr/dt-bindings/clock/ifx_clock_source_common.h>
 #include <zephyr/kernel.h>
+#include <zephyr/pm/policy.h>
 
 #ifdef CONFIG_SPI_INFINEON_DMA
 #include <zephyr/drivers/dma.h>
@@ -139,6 +140,9 @@ struct ifx_cat1_spi_data {
 	uint32_t tx_buffer_size;
 	ifx_cat1_event_callback_data_t callback_data;
 	cy_stc_syspm_callback_t spi_deep_sleep;
+#if defined(CONFIG_PM_POLICY_DEVICE_CONSTRAINTS)
+	atomic_t power_locked;
+#endif
 };
 
 cy_rslt_t ifx_cat1_spi_init_cfg(const struct device *dev, cy_stc_scb_spi_config_t *scb_spi_config);
@@ -148,6 +152,28 @@ void spi_free(const struct device *dev);
 cy_rslt_t spi_set_frequency(const struct device *dev, uint32_t hz);
 static void spi_irq_handler(const struct device *dev);
 static void ifx_cat1_spi_cb_wrapper(const struct device *dev, uint32_t event);
+
+#if defined(CONFIG_PM_POLICY_DEVICE_CONSTRAINTS)
+static void ifx_cat1_spi_power_lock(const struct device *dev, bool lock)
+{
+	struct ifx_cat1_spi_data *const data = dev->data;
+
+	if (lock) {
+		if (atomic_set(&data->power_locked, 1) == 0) {
+			pm_policy_device_power_lock_get(dev);
+		}
+	} else if (atomic_set(&data->power_locked, 0) == 1) {
+		pm_policy_device_power_lock_put(dev);
+	}
+}
+#else
+static inline void ifx_cat1_spi_power_lock(const struct device *dev, bool lock)
+{
+	ARG_UNUSED(dev);
+	ARG_UNUSED(lock);
+}
+#endif
+
 cy_rslt_t ifx_cat1_spi_transfer_async(const struct device *dev, const uint8_t *tx, size_t tx_length,
 				      uint8_t *rx, size_t rx_length);
 
@@ -386,6 +412,7 @@ exit:
 	dma_stop(data->dma_rx.dev_dma, data->dma_rx.dma_channel);
 #endif
 	spi_context_cs_control(ctx, false);
+	ifx_cat1_spi_power_lock(dev, false);
 	spi_context_complete(ctx, dev, ret);
 }
 
@@ -571,8 +598,12 @@ static int transceive(const struct device *dev, const struct spi_config *spi_cfg
 	spi_context_buffers_setup(ctx, tx_bufs, rx_bufs, data->dfs_value);
 	spi_context_cs_control(ctx, true);
 
+	ifx_cat1_spi_power_lock(dev, true);
 	transfer_chunk(dev);
 	result = spi_context_wait_for_completion(&data->ctx);
+	if (!asynchronous) {
+		ifx_cat1_spi_power_lock(dev, false);
+	}
 
 	spi_context_release(ctx, result);
 
